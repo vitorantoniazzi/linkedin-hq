@@ -31,7 +31,7 @@ The full version is in the panel, under X-ray. The score is this plugin's own ru
 
 **6. Act.** Offer: review the rewrites now (they are in the queue), write the first post of a theme, or ask to repeat it in 30 days. Approved rewrites reach LinkedIn in one of two ways, and they choose: **in the browser**, below, or **by themselves**, copying from the panel; then `HQ sent <Q#>`.
 
-## Apply (`apply Q1 Q7`)
+## Apply (`apply Q1 Q2`)
 
 When called with `apply` and item numbers, skip everything above and do only this, under "Applying rewrites" in operating.md.
 

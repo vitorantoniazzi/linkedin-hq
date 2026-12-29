@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.1
+
+Every example is made up, and the privacy check also refuses numbers and sentences saved by whoever publishes.
+
 ## 1.2.0
 
 Approved profile rewrites can be applied for you, in your browser: one by one or all at once. Optional, only on your own profile, and the text that was there is kept.

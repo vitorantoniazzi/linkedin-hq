@@ -298,7 +298,7 @@ class Connection(Base):
             for bad in ("rm -rf /", "/other:setup", "/linkedin-hq:setup profile\nmore", "/linkedin-hq:post I1; ls"):
                 self.blocked("unknown command", panel.open_claude, bad)
             run.assert_not_called()
-            panel.open_claude("/linkedin-hq:setup profile"); panel.open_claude("/linkedin-hq:xray apply Q1 Q7"); panel.open_claude("/linkedin-hq:xray https://www.linkedin.com/in/a-b")
+            panel.open_claude("/linkedin-hq:setup profile"); panel.open_claude("/linkedin-hq:xray apply Q1 Q2"); panel.open_claude("/linkedin-hq:xray https://www.linkedin.com/in/a-b")
             if os.name != "nt":
                 self.assertEqual(run.call_args_list[0][0][0][1], "claude://code/new?q=%2Flinkedin-hq%3Asetup%20profile")
 
@@ -567,9 +567,14 @@ class Package(Base):
             self.skipTest("not a git checkout")
         files = [core.ROOT / x for x in listed.stdout.splitlines() if (core.ROOT / x).is_file()]
         self.assertFalse([f for f in files if f.name in (".env", "state.json", "panel.root") or f.parent.name == "memory" or f.suffix in (".zip", ".csv")])
-        mine, real = [], Path.home() / "linkedin-hq" / "state.json"
+        mine, real, words = [], Path.home() / "linkedin-hq" / "state.json", lambda x: re.findall(r"\w+", x.lower())
+        phrases = lambda x: {tuple(w[i:i + 6]) for w in [words(x)] for i in range(len(w) - 5)}
+        said = numbers = set()
         if real.exists():  # on the computer of who uses the plugin, also look for that person
-            config = json.loads(real.read_text("utf-8"))["config"]
+            state = json.loads(real.read_text("utf-8")); config = state["config"]
+            saved = [p.read_text("utf-8") for p in (real.parent / "memory").glob("*.md")]
+            saved += [q.get(k) or "" for q in state["queue"] for k in ("title", "body", "original", "before", "found")] + [i.get("title") or "" for i in state["ideas"]]
+            said, numbers = set().union(*map(phrases, saved)), set(re.findall(r"(?<![\d.,])\d{1,3}(?:[.,]\d{3})+(?![\d])", " ".join(saved)))
             slug = config.get("profile_url", "").rstrip("/").split("/in/")[-1]
             mine = [x for x in (config.get("name", ""), "linkedin.com/in/" + slug if slug else "") if len(x) > 4]
         for f in files:
@@ -579,6 +584,8 @@ class Package(Base):
             self.assertIsNone(re.search(r"/(Users|home)/[a-z]|\bAQ[\w-]{100,}|WPL_AP1\.\w{8,}={0,2}\b", text), f)
             self.assertFalse([m for m in re.findall(r"[\w.+-]+@[\w-]+\.[a-z]{2,}", text, re.I) if not m.endswith(("@example.com", "@users.noreply.github.com"))], f)
             self.assertFalse([1 for x in mine if x.lower() in text.lower()], f"{f} has the data of whoever runs this test")
+            self.assertFalse([1 for n in numbers if re.search(rf"(?<![\d.,]){re.escape(n)}(?!\d)", text)], f"{f} has a number from the profile of whoever runs this test")
+            self.assertFalse(len(said & phrases(text)), f"{f} repeats a sentence saved by whoever runs this test")
 
     def test_every_reference_exists(self):
         agents = {p.stem for p in (REPO / "agents").glob("*.md")}

@@ -22,7 +22,7 @@ After reading in the browser, go through this list and tell them, item by item, 
 
 Do not offer to read the profile from its link: LinkedIn hides it from visitors who are not signed in. If they send a link anyway, keep it as `profile_url` and use one of the two ways.
 
-Show in 3 lines what you understood and let them correct it. In the profile text, keep `- Título: ...` (or `- Headline: ...`) and the followers as "1.920 seguidores", and put posts in a table with the columns subject, impressions and reactions: the panel draws from them. Then save with `HQ config name=... profile_url=...` and `HQ memory profile --body-file -`. Never fill a gap with a guess.
+Show in 3 lines what you understood and let them correct it. In the profile text, keep `- Título: ...` (or `- Headline: ...`) and the followers as "1.234 seguidores", and put posts in a table with the columns subject, impressions and reactions: the panel draws from them. Then save with `HQ config name=... profile_url=...` and `HQ memory profile --body-file -`. Never fill a gap with a guess.
 
 **3. Positioning.** Ask, offering options drawn from the profile: the subject they want to be a reference in; for whom; what they see or do differently from others in it; the goals (be a reference, grow the network, share knowledge, career). Subject, for whom and goals are multiSelect; if they tick several subjects, ask which one comes first. Write it back in one sentence, "I help <whom> with <subject>, from <angle>", adjust until they agree, and save, with that sentence on its own line starting `**Frase:**` (or `**Sentence:**`), with `HQ memory positioning --body-file -` and `HQ config topic=... goal=...`.
 
