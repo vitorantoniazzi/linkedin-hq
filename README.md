@@ -8,7 +8,11 @@
 
 ## Install
 
-Paste this in a terminal. It installs the plugin and opens the questions:
+**The easy way:** send this to Claude Code, and it does the rest:
+
+> Install this plugin for me: https://github.com/vitorantoniazzi/linkedin-hq
+
+**Or in the terminal.** Paste this. It installs the plugin and opens the questions:
 
 ```bash
 claude plugin marketplace add vitorantoniazzi/linkedin-hq && claude plugin install linkedin-hq@linkedin-hq && claude "/linkedin-hq:setup"
@@ -20,7 +24,7 @@ Prefer the Claude app on a Mac? Change the last part. A conversation opens with 
 claude plugin marketplace add vitorantoniazzi/linkedin-hq && claude plugin install linkedin-hq@linkedin-hq && open "claude://code/new?q=%2Flinkedin-hq%3Asetup"
 ```
 
-What happens next:
+Either way, everyone starts from the same place, empty, and this happens:
 
 1. **Questions.** The language first, then who you are, who you want to reach and how you write. Stop any time and go on with `/linkedin-hq:setup`.
 2. **Panel.** It opens right after the first answer, beside the conversation (in a terminal, in your browser), and fills in by itself with every answer.
@@ -29,6 +33,20 @@ What happens next:
 Claude may ask if you trust the folder and for permission to run `hq.py`, which stores the answers. That is expected: you decide, and can choose not to be asked again.
 
 To update: `claude plugin marketplace update linkedin-hq && claude plugin update linkedin-hq@linkedin-hq`.
+
+### Instructions for Claude
+
+When someone sends you this repository's link and asks you to install it, do it for them, in this order. Do not clone the repository.
+
+1. In the terminal: `claude plugin marketplace add vitorantoniazzi/linkedin-hq`, then `claude plugin install linkedin-hq@linkedin-hq`. Already installed? Run `claude plugin marketplace update linkedin-hq`, then `claude plugin update linkedin-hq@linkedin-hq`.
+2. Find the folder: `claude plugin list --json`, field `installPath` of `linkedin-hq@linkedin-hq`.
+3. Start the interview in this same conversation, without waiting for a restart: read `<installPath>/skills/setup/SKILL.md` and follow it, with `<installPath>` wherever it says `${CLAUDE_PLUGIN_ROOT}`. For another skill it names, read `<installPath>/skills/<name>/SKILL.md`. The first question is the language, and the panel opens right after it.
+4. Every answer comes from the person. Do not fill in anything from their account, their e-mail or this repository. If `HQ status` shows a finished setup, keep it and ask what they want to do.
+5. New conversations will have the commands, such as `/linkedin-hq:panel`.
+
+No `claude` command? Ask them to type `/plugin marketplace add vitorantoniazzi/linkedin-hq` and `/plugin install linkedin-hq@linkedin-hq` in Claude Code, then `/linkedin-hq:setup` in a new conversation. It needs Claude Code, in the terminal or in the desktop app; the claude.ai chat cannot run it.
+
+### Requirements
 
 You need Claude Code and Python 3.9 or newer. There is nothing else to install. Tested on macOS. Publishing straight through the LinkedIn API is optional and has not been tested with a real account yet.
 

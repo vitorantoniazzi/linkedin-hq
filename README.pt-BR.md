@@ -8,7 +8,11 @@
 
 ## Instalar
 
-Cole no terminal. Ele instala e já abre as perguntas:
+**O jeito fácil:** mande isto no Claude Code, e ele faz o resto:
+
+> Instala este plugin para mim: https://github.com/vitorantoniazzi/linkedin-hq
+
+**Ou pelo terminal.** Cole isto. Ele instala e já abre as perguntas:
 
 ```bash
 claude plugin marketplace add vitorantoniazzi/linkedin-hq && claude plugin install linkedin-hq@linkedin-hq && claude "/linkedin-hq:setup"
@@ -20,7 +24,7 @@ Prefere o aplicativo do Claude no Mac? Troque a última parte. Uma conversa abre
 claude plugin marketplace add vitorantoniazzi/linkedin-hq && claude plugin install linkedin-hq@linkedin-hq && open "claude://code/new?q=%2Flinkedin-hq%3Asetup"
 ```
 
-O que acontece depois:
+Nos dois casos, todo mundo começa do mesmo ponto, vazio, e acontece isto:
 
 1. **Perguntas.** Primeiro o idioma, depois quem é você, com quem quer falar e como escreve. Pode parar e continuar com `/linkedin-hq:setup`.
 2. **Painel.** Abre logo após a primeira resposta, ao lado da conversa (no terminal, abre no navegador), e se preenche sozinho a cada resposta.
@@ -29,6 +33,10 @@ O que acontece depois:
 O Claude pode perguntar se você confia na pasta e pedir permissão para rodar o `hq.py`, que guarda as respostas. É esperado: você decide, e pode marcar para não perguntar de novo.
 
 Para atualizar: `claude plugin marketplace update linkedin-hq && claude plugin update linkedin-hq@linkedin-hq`.
+
+O passo a passo que o Claude segue está em [Instructions for Claude](README.md#instructions-for-claude).
+
+### Requisitos
 
 Você precisa do Claude Code e do Python 3.9 ou mais novo. Não há mais nada para instalar. Testado no macOS. A publicação direta pela API do LinkedIn é opcional e ainda não foi testada com uma conta real.
 

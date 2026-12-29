@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.2
+
+Send the repository link to Claude Code and it installs the plugin and starts the questions in the same conversation. A test now refuses personal data in the repository.
+
 ## 1.1.1
 
 The panel starts at once on slow networks, where it could be mistaken for another program using the port.

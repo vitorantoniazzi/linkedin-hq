@@ -1,4 +1,4 @@
-import io, json, os, subprocess, sys, tempfile, threading, unittest, urllib.error, urllib.request, zipfile
+import io, json, os, re, subprocess, sys, tempfile, threading, unittest, urllib.error, urllib.request, zipfile
 from datetime import date, timedelta
 from pathlib import Path
 from unittest import mock
@@ -521,11 +521,30 @@ class Server(Base):
 
 
 class Package(unittest.TestCase):
+    def test_nobodys_data_ships(self):
+        """Only the structure is published. Each person's data stays in their own HQ."""
+        listed = subprocess.run(["git", "ls-files", "-co", "--exclude-standard"], cwd=str(core.ROOT), capture_output=True, text=True)
+        if listed.returncode:
+            self.skipTest("not a git checkout")
+        files = [core.ROOT / x for x in listed.stdout.splitlines() if (core.ROOT / x).is_file()]
+        self.assertFalse([f for f in files if f.name in (".env", "state.json", "panel.root") or f.parent.name == "memory" or f.suffix in (".zip", ".csv")])
+        mine, real = [], Path.home() / "linkedin-hq" / "state.json"
+        if real.exists():  # on the computer of who uses the plugin, also look for that person
+            config = json.loads(real.read_text("utf-8"))["config"]
+            slug = config.get("profile_url", "").rstrip("/").split("/in/")[-1]
+            mine = [x for x in (config.get("name", ""), "linkedin.com/in/" + slug if slug else "") if len(x) > 4]
+        for f in files:
+            if f.suffix == ".png":
+                continue
+            text = f.read_text("utf-8")
+            self.assertIsNone(re.search(r"/(Users|home)/[a-z]|\bAQ[\w-]{100,}|WPL_AP1\.\w{8,}={0,2}\b", text), f)
+            self.assertFalse([m for m in re.findall(r"[\w.+-]+@[\w-]+\.[a-z]{2,}", text, re.I) if not m.endswith(("@example.com", "@users.noreply.github.com"))], f)
+            self.assertFalse([1 for x in mine if x.lower() in text.lower()], f"{f} has the data of whoever runs this test")
+
     def test_every_reference_exists(self):
         agents = {p.stem for p in (REPO / "agents").glob("*.md")}
         skills = {p.parent.name for p in (REPO / "skills").glob("*/SKILL.md")}
         self.assertEqual(agents, set(core.AGENTS))
-        import re
         for f in [*REPO.glob("agents/*.md"), *REPO.glob("skills/*/SKILL.md")]:
             text = f.read_text("utf-8")
             for name in re.findall(r"linkedin-hq:([a-z-]+)", text):
