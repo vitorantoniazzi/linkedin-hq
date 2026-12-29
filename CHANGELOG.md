@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.1
+
+The top of the panel is now called "LinkedIn Boost".
+
 ## 1.4.0
 
 The panel's buttons answer in the chat beside it, instead of opening another window. With no chat listening, the panel shows the command to copy. A click never replaces your yes for changes on LinkedIn.

@@ -312,7 +312,7 @@ let open=false;try{open=localStorage.getItem("team")==="open"}catch{}
 function team(){
   const names=S.running.map(a=>NAMES[a]),n=waiting().length,todo=TODO().filter(x=>!x.done),pick=id=>()=>{filter=filter===id?null:id;paint(true);if(filter)go("queueS")};
   const step=S.blocked?todo[0].name:S.next.find(x=>x.skill!=="setup")?.do||T("Tudo em dia","All caught up");
-  const hero=el("div",{class:"hero"},art("boss",64),el("div",{},el("h1",{},T("Gerente de LinkedIn","Head of LinkedIn")),
+  const hero=el("div",{class:"hero"},art("boss",64),el("div",{},el("h1",{},"LinkedIn Boost"),
       el("p",{},el("b",{},names.length?T("Trabalhando agora: ","Working now: "):T("Próximo passo: ","Next step: ")),names.join(", ")||step)),
     el("div",{class:"row"},S.blocked?claude("/linkedin-hq:setup",T("Começar a configuração","Start the setup"),true):[
       n>0&&el("button",{class:"main",onclick:()=>{filter=null;paint(true);go("queueS")}},T(`Decidir ${n} ${n===1?"item":"itens"}`,`Decide ${n} ${n===1?"item":"items"}`)),claude("/linkedin-hq:startwork",T("Rodar o time","Run the team"),!n)]));
