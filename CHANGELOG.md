@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.5
+
+The first interview keeps going from one answer to the next, even with other LinkedIn plugins installed.
+
 ## 1.1.4
 
 The install guide for Claude is a file of its own, INSTALL.md, pointed to from everywhere Claude looks first.

@@ -520,7 +520,7 @@ class Server(Base):
         self.assertEqual(self.call("/api/brief/../../README.md")[0], 404)
 
 
-class Package(unittest.TestCase):
+class Package(Base):
     def test_nobodys_data_ships(self):
         """Only the structure is published. Each person's data stays in their own HQ."""
         listed = subprocess.run(["git", "ls-files", "-co", "--exclude-standard"], cwd=str(core.ROOT), capture_output=True, text=True)

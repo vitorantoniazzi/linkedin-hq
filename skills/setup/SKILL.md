@@ -6,7 +6,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/references/operating.md` first. `HQ` is `python3 "${
 
 # Setup
 
-Run `HQ status`. Do only what `missing_setup` lists, in this order, or the single step the user asked for. **Save every answer as soon as it arrives, before asking the next question**: the panel is open beside the chat and shows it within a second. Mid-step: `HQ memory <step> --partial --body-file -` with just that answer (it adds to what is there and leaves the step open). When the step ends, save the complete text as the step says, which replaces the notes and ticks the step. Let them tick more than one answer wherever answers can coexist (see "Asking" in operating.md). Keep it light: one step per message.
+Run `HQ status`. Do only what `missing_setup` lists, in this order, or the single step the user asked for. **Save every answer as soon as it arrives, before asking the next question**: the panel is open beside the chat and shows it within a second. Mid-step: `HQ memory <step> --partial --body-file -` with just that answer (it adds to what is there and leaves the step open). When the step ends, save the complete text as the step says, which replaces the notes and ticks the step. Let them tick more than one answer wherever answers can coexist (see "Asking" in operating.md). Keep it light: one step per message. Every message ends with the next question, until the last step: an answer such as "Portuguese" is a reply to this interview, to be stored with `HQ`, never in your own memory or in a CLAUDE.md.
 
 **1. Language.** The first question, asked in Portuguese, before any other text: "Em que idioma vamos conversar?" with options **Português** (first, the default) and **English**. Then `HQ config lang=<pt|en>` and continue in that language.
 
