@@ -12,13 +12,14 @@
 
 > Instala este plugin para mim e começa as perguntas: https://github.com/vitorantoniazzi/linkedin-hq
 
-**Ou rode você.** É um comando só, em três partes necessárias: adicionar, instalar e `start`, que começa as perguntas. O plugin vem vazio e não faz nada antes das respostas.
+**Ou rode você.** É um comando com três partes: adicionar, instalar e `start`. **Sem o `start`, a instalação não terminou**: o plugin vem vazio até as primeiras respostas, e o `start` começa as perguntas ali mesmo, sem reiniciar nem abrir outra sessão. Funciona igual quando é uma pessoa que roda e quando é o Claude.
 
 ```bash
 claude plugin marketplace add vitorantoniazzi/linkedin-hq && claude plugin install linkedin-hq@linkedin-hq && python3 "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins/marketplaces/linkedin-hq/scripts/hq.py" start
 ```
 
-No terminal, o `start` abre o Claude já na primeira pergunta (acrescente `--app` para usar o aplicativo do Mac). **Quando é o Claude que roda, o `start` mostra em `do_now` a pergunta a fazer na hora, na mesma conversa: não precisa reiniciar nem abrir outra sessão.** Os detalhes para o Claude estão em [INSTALL.md](INSTALL.md).
+- **O Claude rodou:** o `start` mostra em `do_now` a pergunta a fazer agora, nesta conversa. Detalhes em [INSTALL.md](INSTALL.md).
+- **Uma pessoa rodou, no terminal:** o `start` abre o Claude na primeira pergunta. Acrescente `--app` para usar o aplicativo do Mac.
 
 Nos dois casos, todo mundo começa do mesmo ponto, vazio, e acontece isto:
 

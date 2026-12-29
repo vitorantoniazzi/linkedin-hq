@@ -12,13 +12,14 @@
 
 > Install this plugin for me and start the questions: https://github.com/vitorantoniazzi/linkedin-hq
 
-**Or run it yourself.** It is one command, in three required parts: add, install, and `start`, which begins the questions. The plugin is empty and does nothing until they are answered.
+**Or run it yourself.** It is one command with three parts: add, install, and `start`. **The install is not finished without `start`**: the plugin is empty until its first questions are answered, and `start` begins them right here, with no restart and no new session. It works the same when a person runs it and when Claude does.
 
 ```bash
 claude plugin marketplace add vitorantoniazzi/linkedin-hq && claude plugin install linkedin-hq@linkedin-hq && python3 "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins/marketplaces/linkedin-hq/scripts/hq.py" start
 ```
 
-In a terminal, `start` opens Claude at the first question (add `--app` to use the Mac app instead). **When Claude runs it, `start` prints in `do_now` the question to ask right away, in the same conversation: no restart or new session is needed.** Details for Claude are in [INSTALL.md](INSTALL.md).
+- **Claude ran it:** `start` prints `do_now`, the question to ask the person now, in this conversation. Details in [INSTALL.md](INSTALL.md).
+- **A person ran it, in a terminal:** `start` opens Claude at the first question. Add `--app` to use the Mac app.
 
 Either way, everyone starts from the same place, empty, and this happens:
 
