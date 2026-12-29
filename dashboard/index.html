@@ -360,7 +360,7 @@ function card(q){
     :[claude(q.kind==="post"?`/linkedin-hq:post ${q.id}`:"/linkedin-hq:startwork",T("Refazer agora","Redo it now")),reject];
   return el("article",{class:"item"+(q.hot?" hot":"")},
     el("div",{class:"meta"},q.hot&&el("span",{class:"flag"},T("Importante","Important")),el("span",{},KIND()[q.kind]),el("span",{},NAMES[q.agent]),el("span",{},q.id),STATUS()[q.status]&&el("span",{},STATUS()[q.status]+(q.scheduled_for?`: ${time(q.scheduled_for)}`:""))),
-    el("h3",{},q.title),el("p",{class:"why"},q.why),q.before&&el("p",{class:"before"},T("Hoje: ","Today: "),q.before),q.note&&el("p",{class:"warn"},q.note),ta,
+    el("h3",{},q.title),el("p",{class:"why"},q.why),q.before&&el("p",{class:"before"},T("Hoje: ","Today: "),q.before),q.note&&(q.status==="pending"?el("p",{class:"why"},el("b",{},T("Refeito a seu pedido: ","Redone as you asked: ")),q.note):el("p",{class:"warn"},q.note)),ta,
     q.warnings?.length>0&&el("p",{class:"warn",style:"margin:0 0 12px"},T("Confira: ","Check: ")+q.warnings.join("; ")),
     el("div",{class:"row"},...acts,q.url?link(q.url,["profile","invite"].includes(q.kind)?T("Abrir perfil","Open profile"):q.kind==="comment"?T("Abrir post","Open post"):T("Abrir conversa","Open conversation")):who&&link(who.url,T("Abrir perfil","Open profile")),count),
     q.status==="pending"&&ask,ready&&isPost&&plan,ready&&isPost&&el("div",{class:"ask"},url))}

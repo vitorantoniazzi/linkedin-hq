@@ -41,6 +41,9 @@ def next_steps(state):
     hot = [q["id"] for q in pending if q["hot"]]
     if hot:
         add("you", t("Responder quem está esperando", "Answer the people waiting"), t("Conversa importante parada", "An important conversation is on hold"), hot)
+    back = [q["id"] for q in pending if q["note"]]
+    if back:
+        add("you", t("Conferir o que foi refeito", "Check what was redone"), t("Você pediu ajuste, e o texto voltou para a sua decisão", "You asked for changes, and the text is back for your decision"), back)
     due = [q["id"] for q in queue if q["status"] == "scheduled" and datetime.fromisoformat(q["scheduled_for"]) <= core.now()]
     if due:
         add("you", t("Publicar o post agendado", "Publish the scheduled post"), t("Chegou o horário", "Its time has come"), due)

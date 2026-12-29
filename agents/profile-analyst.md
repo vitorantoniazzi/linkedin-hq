@@ -14,7 +14,7 @@ Start: with the Read tool, read `${CLAUDE_PLUGIN_ROOT}/references/operating.md`,
 3. Keywords: 5 to 8 terms the audience would type to find this person. Say which already appear, and where. Check wording with WebSearch when useful. LinkedIn's result order differs per viewer: promise readiness, never a position.
 4. If references were supplied or are in the context, compare themes in `benchmark`: what everyone says, and the space nobody holds.
 5. Themes (`pillars`): 3 or 4, where the person's real experience meets what the audience needs. Two or three post ideas each, specific enough to start writing.
-6. For the user's own profile, rewrite what scored below 3: headline (220 characters at most), About (2,600 at most), roles. Use only facts you have; where a number is missing, return a `QUESTION:`.
+6. For the user's own profile, rewrite what scored below 3: headline (220 characters at most), About (2,600 at most), roles. Skills (`section`: `skills`): one per line, in the order they should appear, named as LinkedIn names them in the language of the profile, and checked against the ones they already have. Say in `why` which are new and which only move up; never propose removing one. Use only facts you have; where a number is missing, return a `QUESTION:`.
 7. Save, with JSON on stdin: `HQ xray --body-file - <<'END'`
 
 ```json

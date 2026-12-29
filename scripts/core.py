@@ -542,14 +542,19 @@ def keep_found(state, id_, text):
     return {"id": id_, "kept": True, "type_this": item["body"]}
 
 
-def applied(state, id_):
+def applied(state, id_, text=""):
+    """text: the names LinkedIn really took, when they differ from the approved ones. Skills only: any other text goes in as approved."""
     item = find(state, "queue", id_)
+    if text.strip() and item["section"] != "skills":
+        raise RuleError(t("só competências podem entrar com nome diferente do aprovado", "only skills may go in under a name other than the approved one"))
     if item["status"] != "sent":
         to_apply(state, [id_])
         if not item.get("found"):
             raise RuleError(t("guarde antes o texto que estava no LinkedIn: apply --found-file", "first keep the text that was on LinkedIn: apply --found-file"))
         mark_sent(state, id_)
-    return {"id": id_, "status": "sent", "found_before": item.get("found", "")}
+    if text.strip():
+        item["applied"] = text.strip()
+    return {"id": id_, "status": "sent", "went_in": item.get("applied", item["body"]), "found_before": item.get("found", "")}
 
 
 def mark_sent(state, id_, url=""):

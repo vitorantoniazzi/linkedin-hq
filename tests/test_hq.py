@@ -392,6 +392,23 @@ class Connection(Base):
         self.assertEqual(at, sorted(at)); self.assertIn("--found-file", text[at[0]:at[1]]); self.assertIn("HQ applied", text[at[5]:])
         self.assertIn("character by character", text[at[4]:at[5]]); self.assertIn("never click it", text[at[5]:])
 
+    def test_skills_may_go_in_under_the_name_linkedin_uses(self):
+        ids = [core.enqueue(self.s, "profile", "profile-analyst", x, f"Names for {x}", "why", section=x)["id"] for x in ("skills", "about")]
+        for id_ in ids:
+            core.decide(self.s, id_, "approve"); core.keep_found(self.s, id_, "Old")
+        self.blocked("only skills", core.applied, self.s, ids[1], "Other text")
+        self.assertEqual(core.find(self.s, "queue", ids[1])["status"], "approved")
+        self.assertEqual(core.applied(self.s, ids[0], "Nome")["went_in"], "Nome")
+        self.assertEqual(core.find(self.s, "queue", ids[0])["body"], "Names for skills")
+        self.assertEqual(core.applied(self.s, ids[1])["went_in"], "Names for about")
+
+    def test_redone_text_comes_back_to_the_person(self):
+        s = self.ready(); q = core.enqueue(s, "profile", "profile-analyst", "About", "First text about bakeries", "why", section="about")["id"]
+        mine = lambda: [x["ids"] for x in flow.next_steps(s) if x["do"] == "Check what was redone"]
+        self.assertEqual(mine(), []); core.decide(s, q, "changes", "shorter"); self.assertEqual(mine(), [])
+        core.revise(s, q, "Bakeries"); self.assertEqual(mine(), [[q]])
+        core.decide(s, q, "approve"); self.assertEqual(mine(), [])
+
     def test_token_without_a_scope_names_all_three(self):
         self.blocked("openid, profile and w_member_social", self.link, side_effect=urllib.error.HTTPError("u", 403, "no", {}, None))
 

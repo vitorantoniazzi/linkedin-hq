@@ -57,7 +57,7 @@ def parser():
     cmd("schedule", "schedule an approved post", "id", ("--at", req))
     cmd("sent", "record that the user published or sent it", "id", ("--url", opt))
     cmd("apply", "approved profile rewrites, checked, ready to type in the browser", ("ids", {"nargs": "+"}), ("--found-file", {"help": "keep the text that is on LinkedIn now (one id); - for stdin"}))
-    cmd("applied", "the rewrite was saved and read again on LinkedIn; also shows the text it replaced", "id")
+    cmd("applied", "the rewrite was saved and read again on LinkedIn; also shows the text it replaced", "id", ("--body-file", {"help": "skills only: the names as LinkedIn took them; - for stdin"}))
     cmd("publish", "publish approved posts through LinkedIn's official API", ("id", {"nargs": "?"}), ("--due", flag))
     cmd("post", "update a published post", "id", ("--url", {}), ("--impressions", {"type": int}), ("--reactions", {"type": int}),
         ("--comments", {"type": int}), ("--answered", flag))
@@ -161,7 +161,7 @@ def run(a):
                 return core.keep_found(s, a.ids[0], read_body(a.found_file))
             return [{k: q[k] for k in ("id", "title", "section", "before", "body", "url")} for q in core.to_apply(s, a.ids)]
         if a.cmd == "applied":
-            return core.applied(s, a.id)
+            return core.applied(s, a.id, text)
         if a.cmd == "config":
             if not all("=" in x for x in a.pairs):
                 raise RuleError(t("use chave=valor", "use key=value"))

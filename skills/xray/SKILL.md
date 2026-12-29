@@ -48,6 +48,17 @@ When called with `apply` and item numbers, skip everything above and do only thi
    - **(f) save**, open the page again and read it. Only if the text is there, whole: `HQ applied <Q#>`;
    - the form also has a button that deletes the whole role ("Excluir" / "Delete"), near the others: never click it. Use a button only after reading its label;
    - anything else wrong between (b) and (e): close the form **without saving**, so the old text stays;
-   - Skills are a list, not a text: (b) to (e) do not apply. Keep the current list, then only add or reorder, never delete. Read it again before `HQ applied <Q#>`.
+   - `skills` items follow "Skills", below, instead of (a) to (f).
 5. Anything unexpected, such as a warning, a cut text or a missing field: stop, leave the rest in the queue and say what happened.
 6. Finish with what was changed, what was not and why. To put an old text back: `HQ applied <Q#>` shows it, and they decide.
+
+### Skills
+
+A list, not a text. Only add or reorder. Never delete.
+
+1. **Before asking for the yes**, read the whole list at https://www.linkedin.com/in/me/details/skills/: it loads bit by bit, so scroll until the count stops growing. Keep it, in order, one per line: `HQ apply <Q#> --found-file -`.
+2. LinkedIn shows skill names in the language of its interface. Compare the approved names with the list, translated ones included: a skill they already have only moves up. Ask for the yes with what will really happen: which are added, which move, and the names as LinkedIn writes them. A suggested name that differs from the approved one: stop and ask.
+3. Add, one at a time, at `/skills/edit/forms/new/` under their profile: choose the exact suggestion, turn off "Follow this skill" (it comes on), tick no role, save.
+4. Reorder at `/details/skills/reorder/`. **It saves by itself at every drop**, with no Save button, so move only what they agreed to. By keyboard: focus the handle, space, arrows, space, waiting about 600 ms between keys, since fast ones are lost. Check the position before each drop.
+5. Read the whole list again and compare by code with the one you kept: nothing is gone, only the agreed ones came in, the rest is in the same order. Something is off: stop, say exactly what, and do not try to repair it without a yes.
+6. `HQ applied <Q#>`. The names that went in differ from the approved text, with their yes: `HQ applied <Q#> --body-file -` with the names as they are on LinkedIn.
