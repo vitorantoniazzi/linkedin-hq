@@ -69,6 +69,7 @@ def parser():
     cmd("connect", "test the LinkedIn token that is already saved (it is entered in the panel, never here)")
     cmd("panel", "open the panel and leave it running", ("--port", {"type": int, "default": int(os.environ.get("HQ_PORT") or 4517)}), ("--stop", flag),
         ("--browser", flag))
+    cmd("listen", "wait for a click in the panel, print it and end; run it in the background")
     cmd("shortcut", "macOS: create the LinkedIn HQ app that opens the panel")
     cmd("serve", "run the panel in this process", ("--port", {"type": int, "default": int(os.environ.get("HQ_PORT") or 4517)}))
     return p
@@ -120,7 +121,14 @@ def run(a):
     if a.cmd == "panel":
         import panel
         core.load()
-        return panel.stop_panel(a.port) if a.stop else panel.open_panel(a.port, a.browser)
+        if a.stop:
+            return panel.stop_panel(a.port)
+        return {**panel.open_panel(a.port, a.browser), "do_now": f"Make its buttons answer in this chat: run python3 \"{core.ROOT}/scripts/hq.py\" listen with Bash, "
+                "run_in_background true. When it ends, do what it prints."}
+    if a.cmd == "listen":
+        import listen
+        core.load()
+        return listen.wait()
     if a.cmd == "shortcut":
         import panel
         core.load()

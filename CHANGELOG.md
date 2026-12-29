@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.0
+
+The panel's buttons answer in the chat beside it, instead of opening another window. With no chat listening, the panel shows the command to copy. A click never replaces your yes for changes on LinkedIn.
+
 ## 1.3.0
 
 The profile card can be folded down to its top strip. It starts open, and the panel remembers your choice.

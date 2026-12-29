@@ -86,6 +86,8 @@ td button{padding:4px 11px;min-height:34px;font-size:14px}
 .ready{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.ready span{font-size:14px;color:#2f6b3a;background:#e8f1e6;border-radius:99px;padding:4px 12px}
 #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:10px;max-width:90vw}
 #toast:empty{display:none}
+#stray{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);width:min(560px,calc(100vw - 28px));background:var(--card);border:2px solid var(--deep);border-radius:16px;padding:16px 18px;box-shadow:0 10px 34px #0003;z-index:5}#stray[hidden]{display:none}#stray code{display:block;margin:10px 0 12px;padding:9px 12px;background:var(--tint);border-radius:9px;overflow-wrap:anywhere}
+#toast{z-index:6}
 .top{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-bottom:14px}
 .top button{padding:4px 12px;min-height:34px;font-size:14px}.top button[aria-expanded=true]{background:var(--warm)}.top button[aria-pressed=true]{background:var(--ink);color:#fff}
 .next{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:16px}
@@ -130,6 +132,7 @@ section[hidden]{display:none}.done{color:var(--soft)}.next .row{justify-content:
   <section id="growthS"><div class="head"><h2 id="growthH"></h2><span id="growthI"></span></div><div id="growth"></div></section>
   <section id="linkedinS"><div class="head"><h2 id="linkedinH"></h2><span id="linkedinI"></span></div><div id="linkedin"></div></section>
 </main>
+<div id="stray" role="status" hidden></div>
 <div id="toast" role="alert"></div>
 <script>
 (()=>{
@@ -180,9 +183,19 @@ const waiting=()=>S.queue.filter(q=>q.status==="pending");
 const copy=async(text,msg)=>{try{await navigator.clipboard.writeText(text);toast(msg)}catch{toast(T("O navegador não deixou copiar. Selecione o texto e use ⌘C.","The browser blocked copying. Select the text and press ⌘C."))}};
 async function api(path,data){const r=await fetch(path,data&&{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});const j=await r.json();if(!r.ok)throw Error(j.error);return j}
 async function act(path,data,msg){try{await api(path,data);drafts.delete(data.id);if(msg)toast(msg)}catch(e){toast(e.message)}await refresh(true)}
-// The panel asks the system to open a new Claude conversation with the command typed in; the person presses Enter.
+// A button goes to the chat beside the panel, which listens for it. Nobody listening: show the command and let the person choose. Never opens a window by itself.
+let stray="";
 const claude=(cmd,label,main)=>el("button",{class:main?"main":"",onclick:async()=>{
-  try{await api("/api/claude",{command:cmd});toast(T(`Abri uma conversa no Claude. Aperte Enter lá para começar. Se não apareceu, escreva: ${cmd}`,`I opened a conversation in Claude. Press Enter there to start. If you do not see it, type: ${cmd}`),12000)}catch(e){toast(e.message,12000)}}},label);
+  try{const r=await api("/api/claude",{command:cmd});stray=r.sent?"":cmd;if(r.sent)toast(T("Pedido enviado ao chat. Se ele estiver ocupado, atende em seguida.","Sent to the chat. If it is busy, it comes next."))}catch(e){toast(e.message,12000)}await refresh(true)}},label);
+function strayView(){
+  const cmd=S.chat.listening?"":stray||S.chat.waiting[0]||"";if(S.chat.listening)stray="";
+  const close=async()=>{stray="";await api("/api/forget",{command:cmd});refresh(true)};
+  $("stray").hidden=!cmd;$("stray").replaceChildren(...(cmd?[
+    el("p",{},el("b",{},T("Nenhum chat está ouvindo o painel. ","No chat is listening to the panel. ")),T("Escreva isto no chat ao lado, ou abra outro. Para os botões falarem com o chat, escreva nele /linkedin-hq:panel.","Type this in the chat beside it, or open another. To make the buttons talk to the chat, type /linkedin-hq:panel there.")),
+    el("code",{},cmd),
+    el("div",{class:"row"},el("button",{class:"main",onclick:()=>copy(cmd,T("Copiado. Cole no chat.","Copied. Paste it in the chat."))},T("Copiar","Copy")),
+      el("button",{onclick:async()=>{try{await api("/api/new-chat",{command:cmd});stray="";toast(T("Abri uma conversa no Claude. Aperte Enter lá para começar.","I opened a conversation in Claude. Press Enter there to start."),9000)}catch(e){toast(e.message,12000)}refresh(true)}},T("Abrir conversa nova","Open a new conversation")),
+      el("button",{onclick:close},T("Fechar","Close")))]:[]))}
 const go=id=>$(id).scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
 
 let pinning=false;
@@ -408,7 +421,7 @@ function paint(force){
   const b=S.demo?T("Demonstração: pessoas, empresas e números fictícios.","Demo: fictional people, companies and numbers."):"";
   if($("banner").textContent!==b)$("banner").textContent=b;
   const L=S.config.lang,part=(id,fn,key,box)=>{const k=JSON.stringify([L,key]);if(seen[id]===k&&!force)return;if(!force&&box&&$(box).contains(document.activeElement)&&document.activeElement.matches("input,textarea,select"))return;const f=document.activeElement?.closest?.(".agent"),i=f?[...document.querySelectorAll(".agent")].indexOf(f):-1;fn();seen[id]=k;if(id==="team"&&i>=0)document.querySelectorAll(".agent")[i].focus({preventScroll:true})};
-  part("pin",pinView,[S.shortcut,pinning]);part("top",top,S.config.content_lang,"top");part("about",aboutView,[S.about,S.config,S.missing,S.xrays.length,S.linkedin.status]);part("start",start,[S.missing,S.blocked,S.xrays.length,S.setup]);part("linkedin",linkedinView,[S.linkedin,S.xrays],"linkedin");part("team",team,[S.running,S.last_run,S.missing,S.linkedin,S.next[0],waiting().map(q=>q.agent),S.ideas.length,Math.floor(Date.now()/6e4)]);
+  part("stray",strayView,[S.chat,stray]);part("pin",pinView,[S.shortcut,pinning]);part("top",top,S.config.content_lang,"top");part("about",aboutView,[S.about,S.config,S.missing,S.xrays.length,S.linkedin.status]);part("start",start,[S.missing,S.blocked,S.xrays.length,S.setup]);part("linkedin",linkedinView,[S.linkedin,S.xrays],"linkedin");part("team",team,[S.running,S.last_run,S.missing,S.linkedin,S.next[0],waiting().map(q=>q.agent),S.ideas.length,Math.floor(Date.now()/6e4)]);
   part("next",next,[S.next,S.blocked]);part("queue",queue,[S.queue,S.jobs,S.can_publish,S.blocked],"queue");part("ideas",ideas,[S.ideas,S.blocked],"ideas");
   part("xray",xrayView,S.xrays,"xray");part("people",peopleView,[S.people,S.blocked,S.report.invites_left_this_week]);part("growth",growth,S.report)}
 let asked=0,shownAt=0,waitingReply=false;

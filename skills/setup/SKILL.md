@@ -12,7 +12,7 @@ Run `HQ status`. Do only what `missing_setup` lists, in this order, or the singl
 
 Right after: "In which language do you publish?" with **always Portuguese**, **always English** or **ask me at every post**. Say that they can tell ideas in one language and get the post in the other. `HQ config content_lang=<pt|en|ask>`.
 
-**Then open the panel, before the next question**: steps 1 and 2 of the skill `linkedin-hq:panel`, without asking. Say in one line that it fills in by itself with every answer. Skip this if the panel is already beside the chat or if they came to redo a single step.
+**Then open the panel, before the next question**: steps 1 to 3 of the skill `linkedin-hq:panel`, without asking. Say in one line that it fills in by itself with every answer. Skip this if the panel is already beside the chat or if they came to redo a single step.
 
 **2. Profile.** Ask how they want you to get to know them. Two options, and neither needs a LinkedIn connection:
 - **Open it in my browser** (recommended): with Claude in Chrome, under the rule "The user's own profile in the browser" of operating.md. No link needed.
@@ -38,6 +38,6 @@ Show in 3 lines what you understood and let them correct it. In the profile text
 
 To skip an optional step: `HQ config skip=<voice|stories|linkedin|automations>`, saying in one line what is lost.
 
-**Pin the panel.** When the last step ends, ask how they want to reach it later (multiSelect; follow step 3 of the skill `linkedin-hq:panel`). Ask it once.
+**Pin the panel.** When the last step ends, ask how they want to reach it later (multiSelect; follow step 4 of the skill `linkedin-hq:panel`). Ask it once.
 
 **Finish** with something useful, not a summary: suggest 3 post topics from what they told you, save them with `HQ idea --source user`, and ask what to do first: x-ray the profile (recommended), see who are the references in the field, write one of these posts.

@@ -1,11 +1,11 @@
-import io, json, os, re, subprocess, sys, tempfile, threading, unittest, urllib.error, urllib.request, zipfile
+import io, json, os, re, shlex, subprocess, sys, tempfile, threading, time, unittest, urllib.error, urllib.request, zipfile
 from datetime import date, timedelta
 from pathlib import Path
 from unittest import mock
 
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "scripts"))
-import core, flow, hook, panel, publish, xray
+import core, flow, hook, listen, panel, publish, xray
 
 URL = "https://www.linkedin.com/in/"
 INV_A = "Ana, your study on model audits changed how I review pilots. I work on the same question."
@@ -301,6 +301,47 @@ class Connection(Base):
             panel.open_claude("/linkedin-hq:setup profile"); panel.open_claude("/linkedin-hq:xray apply Q1 Q2"); panel.open_claude("/linkedin-hq:xray https://www.linkedin.com/in/a-b")
             if os.name != "nt":
                 self.assertEqual(run.call_args_list[0][0][0][1], "claude://code/new?q=%2Flinkedin-hq%3Asetup%20profile")
+
+    def test_click_wakes_the_chat_that_listens(self):
+        got = []
+        chat = threading.Thread(target=lambda: got.append(listen.wait(0.02))); chat.start()
+        self.assertTrue(panel.wait_for(lambda: listen.status()["listening"]))
+        self.assertTrue(panel.to_chat("/linkedin-hq:startwork")["sent"]); chat.join(5)
+        self.assertEqual(got[0]["clicked"], ["/linkedin-hq:startwork"]); self.assertIn("listen again", got[0]["do_now"])
+        (core.HOME / "panel.root").write_text("/gone"); self.assertIn(str(core.ROOT), listen.instructions())
+        # Busy chat: clicks wait in order, the same one only once, and all arrive when it listens again.
+        self.assertTrue(listen.status()["listening"])
+        for c in ("/linkedin-hq:startwork", "/linkedin-hq:post I1", "/linkedin-hq:post I1", "/linkedin-hq:radar"):
+            self.assertTrue(panel.to_chat(c)["sent"])
+        self.assertEqual(listen.wait(0.02)["clicked"], ["/linkedin-hq:post I1", "/linkedin-hq:radar"])
+        self.assertEqual(listen.status()["waiting"], [])
+
+    def test_click_with_nobody_listening_opens_nothing(self):
+        with mock.patch.object(panel.subprocess, "run") as run:
+            self.assertFalse(panel.to_chat("/linkedin-hq:startwork")["sent"]); run.assert_not_called()
+        self.assertEqual(listen.status(), {"listening": False, "waiting": []})
+        self.blocked("unknown command", panel.to_chat, "/linkedin-hq:post I1; ls")
+
+    def test_the_last_chat_listens_and_a_dead_one_is_noticed(self):
+        got = []
+        old = threading.Thread(target=lambda: got.append(listen.wait(0.02))); old.start()
+        self.assertTrue(panel.wait_for(lambda: listen.status()["listening"]))
+        new = threading.Thread(target=lambda: got.append(listen.wait(0.02))); new.start(); old.join(5)
+        self.assertIn("Do not listen again", got[0]["do_now"])
+        panel.to_chat("/linkedin-hq:radar"); new.join(5); self.assertEqual(got[1]["clicked"], ["/linkedin-hq:radar"])
+        panel.to_chat("/linkedin-hq:post I2")  # taken while busy, and the chat never comes back
+        with mock.patch.object(listen.time, "time", return_value=time.time() + listen.HANDOVER + 1):
+            self.assertEqual(listen.status(), {"listening": False, "waiting": ["/linkedin-hq:post I2"]})
+            self.assertFalse(panel.to_chat("/linkedin-hq:radar")["sent"])
+        with mock.patch.object(listen.time, "time", return_value=time.time() + listen.EXPIRES + 1):
+            self.assertEqual(listen.status()["waiting"], [])
+
+    @unittest.skipIf(os.name == "nt", "process tree")
+    def test_listening_ends_with_its_chat(self):
+        chat = subprocess.Popen(["sh", "-c", f"{shlex.quote(sys.executable)} '{core.ROOT / 'scripts' / 'hq.py'}' listen; true"], env={**os.environ, "HQ_HOME": str(core.HOME)}, stdout=subprocess.DEVNULL)
+        self.assertTrue(panel.wait_for(lambda: listen.status()["listening"]))
+        chat.kill(); chat.wait()
+        self.assertTrue(panel.wait_for(lambda: not listen.status()["listening"], 5))
 
     def test_panel_stays_open_and_is_reused(self):
         with panel.Server(("127.0.0.1", 0), panel.Handler) as probe:

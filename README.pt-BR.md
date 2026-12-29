@@ -42,7 +42,7 @@ Você precisa do Claude Code e do Python 3.9 ou mais novo. Não há mais nada pa
 | "Escreve um post" `/linkedin-hq:post` | Pergunta tema, idioma, público, tom e objetivo, e a história real por trás. Só então escreve. |
 | "O que está rolando na minha área?" `/linkedin-hq:radar` | Notícias, estudos e debates com fonte e data, e um ângulo que você pode defender. |
 | "Quem são as referências?" `/linkedin-hq:people` | Quem seguir e quem conhecer, com a prova do porquê, e depois comentários e convites pessoais. |
-| "Abre o painel aqui" `/linkedin-hq:panel` | O painel ao lado da conversa, que fica fixada na barra lateral. |
+| "Abre o painel aqui" `/linkedin-hq:panel` | O painel ao lado da conversa, que fica fixada na barra lateral. Os botões dele respondem nessa conversa. |
 | "O que eu posto?" `/linkedin-hq:ideas` | Temas do seu perfil, das perguntas dos seus leitores, do radar e dos seus resultados, ou um plano para a semana. |
 | "Analisa meu perfil" `/linkedin-hq:xray` | Foto, capa, título, Sobre, experiência e posts: nota com provas, textos reescritos e plano de 30 dias. |
 | `/linkedin-hq:startwork` | A rotina da manhã: cada agente que tem trabalho faz o seu, na ordem certa. |

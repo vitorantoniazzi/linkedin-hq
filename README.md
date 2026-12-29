@@ -42,7 +42,7 @@ You need Claude Code and Python 3.9 or newer. There is nothing else to install. 
 | "Write a post" `/linkedin-hq:post` | It asks topic, language, audience, tone and goal, then for the real story behind it. Then it writes. |
 | "What is happening in my field?" `/linkedin-hq:radar` | News, studies and debates with source and date, and an angle you can defend. |
 | "Who are the references?" `/linkedin-hq:people` | People to follow and peers to know, with proof of why, then personal comments and invitations. |
-| "Open the panel here" `/linkedin-hq:panel` | The panel beside the chat, which stays pinned in the sidebar. |
+| "Open the panel here" `/linkedin-hq:panel` | The panel beside the chat, which stays pinned in the sidebar. Its buttons answer in that chat. |
 | "What should I post?" `/linkedin-hq:ideas` | Topics from your profile, your readers' questions, the radar and your results, or a plan for the week. |
 | "Analyse my profile" `/linkedin-hq:xray` | Photo, banner, headline, About, experience and posts: a score with proof, rewrites and a 30-day plan. |
 | `/linkedin-hq:startwork` | The morning run: every agent that has work does it, in the right order. |

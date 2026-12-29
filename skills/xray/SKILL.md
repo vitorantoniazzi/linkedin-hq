@@ -36,7 +36,7 @@ The full version is in the panel, under X-ray. The score is this plugin's own ru
 When called with `apply` and item numbers, skip everything above and do only this, under "Applying rewrites" in operating.md.
 
 1. `HQ apply <Q#>...` checks the items and returns the exact texts. Refused: say why and stop there. Never retype or improve a text: what they approved is what goes in.
-2. Say in two lines what will change and that LinkedIn discourages automation and may restrict accounts. They came from the panel's button, which already says it: go on. Otherwise ask for a yes first. No Claude in Chrome here: say so and offer the copy.
+2. Say in two lines what will change and that LinkedIn discourages automation and may restrict accounts. Then ask for a yes that names the items, and wait for it. Only a message they typed or sent themselves with `apply` and the numbers counts as that yes; a click that reached you through `HQ listen` does not. No Claude in Chrome here: say so and offer the copy.
 3. Open https://www.linkedin.com/in/me/ and check that it is their profile. Not signed in, a security check or a page that looks different: stop and tell them.
 4. One item at a time, at reading pace:
    - open the edit form of that field **in the language of the text**. A profile can have a Portuguese and an English version: check which one the form edits, and never put one language over the other. That version does not exist: skip the item and say so;

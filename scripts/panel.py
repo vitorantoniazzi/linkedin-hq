@@ -18,6 +18,7 @@ from pathlib import Path
 
 import core
 import flow
+import listen
 import publish
 import xray
 from core import RuleError, t
@@ -41,14 +42,24 @@ def snapshot(state):
             "last_run": {a: core.last_run(state, a) for a in core.AGENTS}, "network": state["network"][-12:],
             "linkedin": publish.connection(state), "can_publish": publish.connection(state)["status"] == "on",
             "setup": core.SETUP, "optional": core.SKIPPABLE, "apply": core.APPLY, "blocked": bool(set(core.missing_setup(state)) & set(core.REQUIRED)), "about": {m: core.read_memory(m) for m in core.MEMORY}, "demo": core.HOME.name == "demo", "home": str(core.HOME), "version": version(),
+            "chat": listen.status(),
             "shortcut": "on" if SHORTCUT.exists() else "off" if sys.platform == "darwin" else ""}
+
+
+def check_command(command):
+    if not re.fullmatch(r"/linkedin-hq:[a-z]+( [\w./:%?=&-]{1,300}){0,20}", command, re.A):
+        raise RuleError(t("comando desconhecido", "unknown command"))
+    return command
+
+
+def to_chat(command):
+    """A button: the chat beside the panel gets it. Nobody there: say so and open nothing."""
+    return {"sent": listen.click(check_command(command)), "command": command}
 
 
 def open_claude(command):
     """Open a new Claude conversation with one of this plugin's commands typed in. It is not sent: the person presses Enter."""
-    if not re.fullmatch(r"/linkedin-hq:[a-z]+( [\w./:%?=&-]{1,300}){0,20}", command, re.A):
-        raise RuleError(t("comando desconhecido", "unknown command"))
-    url = "claude://code/new?q=" + urllib.parse.quote(command, safe="")
+    url = "claude://code/new?q=" + urllib.parse.quote(check_command(command), safe="")
     try:
         if os.name == "nt":
             os.startfile(url)
@@ -56,6 +67,7 @@ def open_claude(command):
             subprocess.run(["open" if sys.platform == "darwin" else "xdg-open", url], check=True, capture_output=True, timeout=10)
     except (OSError, subprocess.SubprocessError):
         raise RuleError(t(f"não consegui abrir o Claude. Escreva lá: {command}", f"could not open Claude. Type there: {command}"))
+    listen.forget(command)
     return {"opened": command}
 
 
@@ -101,7 +113,11 @@ class Handler(BaseHTTPRequestHandler):
             if self.path == "/api/shortcut":
                 return self.reply(200, make_shortcut())
             if self.path == "/api/claude":
+                return self.reply(200, to_chat(data["command"]))
+            if self.path == "/api/new-chat":
                 return self.reply(200, open_claude(data["command"]))
+            if self.path == "/api/forget":
+                return self.reply(200, {"forgotten": listen.forget(data["command"]) is None})
             if self.path == "/api/connect":
                 return self.reply(200, publish.connect(data.get("token", "")))
             if self.path == "/api/disconnect":
@@ -218,6 +234,7 @@ exec {shlex.quote(sys.executable)} "$(cat "$HQ_HOME/panel.root")/scripts/hq.py" 
 def stop_panel(port):
     if port == PORT:
         marker().unlink(missing_ok=True)
+        listen.hang_up()
     if not running_panel(port):
         return {"status": "off"}
     ask(port, "/api/stop", b"{}")
