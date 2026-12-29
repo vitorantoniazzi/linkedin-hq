@@ -12,17 +12,13 @@
 
 > Instala este plugin para mim e começa as perguntas: https://github.com/vitorantoniazzi/linkedin-hq
 
-**Ou pelo terminal.** Cole isto. Ele instala e já abre as perguntas:
+**Ou rode você.** É um comando só, em três partes necessárias: adicionar, instalar e `start`, que começa as perguntas. O plugin vem vazio e não faz nada antes das respostas.
 
 ```bash
-claude plugin marketplace add vitorantoniazzi/linkedin-hq && claude plugin install linkedin-hq@linkedin-hq && claude "/linkedin-hq:setup"
+claude plugin marketplace add vitorantoniazzi/linkedin-hq && claude plugin install linkedin-hq@linkedin-hq && python3 "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins/marketplaces/linkedin-hq/scripts/hq.py" start
 ```
 
-Prefere o aplicativo do Claude no Mac? Troque a última parte. Uma conversa abre com o comando escrito, e você só aperta Enter:
-
-```bash
-claude plugin marketplace add vitorantoniazzi/linkedin-hq && claude plugin install linkedin-hq@linkedin-hq && open "claude://code/new?q=%2Flinkedin-hq%3Asetup"
-```
+No terminal, o `start` abre o Claude já na primeira pergunta (acrescente `--app` para usar o aplicativo do Mac). **Quando é o Claude que roda, o `start` mostra em `do_now` a pergunta a fazer na hora, na mesma conversa: não precisa reiniciar nem abrir outra sessão.** Os detalhes para o Claude estão em [INSTALL.md](INSTALL.md).
 
 Nos dois casos, todo mundo começa do mesmo ponto, vazio, e acontece isto:
 
@@ -33,8 +29,6 @@ Nos dois casos, todo mundo começa do mesmo ponto, vazio, e acontece isto:
 O Claude pode perguntar se você confia na pasta e pedir permissão para rodar o `hq.py`, que guarda as respostas. É esperado: você decide, e pode marcar para não perguntar de novo.
 
 Para atualizar: `claude plugin marketplace update linkedin-hq && claude plugin update linkedin-hq@linkedin-hq`.
-
-O passo a passo que o Claude segue está em [INSTALL.md](INSTALL.md).
 
 ### Requisitos
 

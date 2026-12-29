@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.7
+
+A single install command for everyone. Its last part, `hq.py start`, begins the questions, in a terminal or inside Claude.
+
 ## 1.1.6
 
 During the first interview, the commands themselves say the next step, and choosing the language opens the panel.

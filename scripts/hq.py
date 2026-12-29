@@ -4,6 +4,8 @@ import argparse
 import contextlib
 import json
 import os
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -61,7 +63,7 @@ def parser():
     cmd("xray", "save a graded x-ray (JSON)", body)
     cmd("report", "numbers of the period, or save the weekly page", ("--days", {"type": int, "default": 7}), ("--save", {"help": "file, or - for stdin"}))
     cmd("translate", "switch a post to the other language", "id", ("lang", {"choices": core.LANGS}))
-    cmd("start", "what to do right after installing")
+    cmd("start", "right after installing: begin the first questions", ("--app", flag))
     cmd("connect", "test the LinkedIn token that is already saved (it is entered in the panel, never here)")
     cmd("panel", "open the panel and leave it running", ("--port", {"type": int, "default": int(os.environ.get("HQ_PORT") or 4517)}), ("--stop", flag),
         ("--browser", flag))
@@ -95,8 +97,14 @@ def guide(state, new_language=False):
     return out
 
 
-def start():
+def start(app=False):
+    """One command for everyone: a person in a terminal gets Claude open at the questions; Claude gets told what to ask."""
     state = core.load()
+    if app:
+        import panel
+        return panel.open_claude("/linkedin-hq:setup")
+    if sys.stdin.isatty() and sys.stdout.isatty() and not os.environ.get("CLAUDECODE") and shutil.which("claude"):
+        return subprocess.run([shutil.which("claude"), "/linkedin-hq:setup"]) and None
     if not state["config"].get("lang"):
         return {"installed": True, "do_now": f"Installed, and empty until the person answers. Ask the first question now, in this conversation and in Portuguese: "
                 f"\"Em que idioma vamos conversar?\" (Português, the default, or English). Then read {core.ROOT}/skills/setup/SKILL.md and follow it, taking "
@@ -106,7 +114,7 @@ def start():
 
 def run(a):
     if a.cmd == "start":
-        return start()
+        return start(a.app)
     if a.cmd == "panel":
         import panel
         core.load()
