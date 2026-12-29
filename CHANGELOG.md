@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.3
+
+Profile texts are compared character by character before saving, and plain text boxes are filled in one go, so no letter is lost.
+
 ## 1.4.2
 
 Applying a profile text follows a fixed order: keep the old text, clear, check it is empty, put the new one, compare, save and read again.

@@ -39,14 +39,15 @@ When called with `apply` and item numbers, skip everything above and do only thi
 2. Say in two lines what will change and that LinkedIn discourages automation and may restrict accounts. Then ask for a yes that names the items, and wait for it. Only a message they typed or sent themselves with `apply` and the numbers counts as that yes; a click that reached you through `HQ listen` does not. No Claude in Chrome here: say so and offer the copy.
 3. Open https://www.linkedin.com/in/me/ and check that it is their profile. Not signed in, a security check or a page that looks different: stop and tell them.
 4. One item at a time, at reading pace:
-   - open the edit form of that field **in the language of the text**. A profile can have a Portuguese and an English version: open it with `?locale=pt_BR` or `?locale=en_US` before the pencil, then check that the form's active language tab is the right one. Never put one language over the other. That version does not exist: skip the item and say so;
+   - open the edit form of that field **in the language of the text**. A profile can have a Portuguese and an English version: open it with `?locale=pt_BR` or `?locale=en_US` before the pencil (some pages only obey a hyphen, `?locale=en-US`), then check that the form's active language is the right one, every time: the address alone proves nothing. Never put one language over the other. That version does not exist: skip the item and say so;
    - **(a) keep** the whole text that is there now, before touching it: `HQ apply <Q#> --found-file -`. Take it from the open form, where it is not cut. The field is empty: keep that too. If it differs from the item's `before`, they changed it since: show both and ask;
    - **(b) clear** the field, all of it. It may be a paragraph editor, not a plain text box: click inside, select all, delete;
-   - **(c) check** that it is empty;
-   - **(d) put** the approved text in;
-   - **(e) compare** the field with the approved text, from the first word to the last, paragraphs included. "Notify network", where it exists, stays off. No other field changed;
+   - **(c) check** that it is empty, by its value or its counter (`0/2,000`). The grey text LinkedIn shows in an empty field is only a suggestion, often from the other language;
+   - **(d) put** the approved text in. Plain text box (a role's description, for example): fill it in one go with `form_input`, since typing key by key loses letters. Paragraph editor (About): type it;
+   - **(e) compare** by code, never by eye: read the field's value on the page (only read, never write with a script) and check that it is identical to the approved text, character by character. In a paragraph editor, only the way line breaks are stored may differ. One letter off: go back to (b), once; still off, close without saving and stop. "Notify network", where it exists, stays off. No other field changed;
    - **(f) save**, open the page again and read it. Only if the text is there, whole: `HQ applied <Q#>`;
-   - anything wrong between (b) and (e): close the form **without saving**, so the old text stays;
+   - the form also has a button that deletes the whole role ("Excluir" / "Delete"), near the others: never click it. Use a button only after reading its label;
+   - anything else wrong between (b) and (e): close the form **without saving**, so the old text stays;
    - Skills are a list, not a text: (b) to (e) do not apply. Keep the current list, then only add or reorder, never delete. Read it again before `HQ applied <Q#>`.
 5. Anything unexpected, such as a warning, a cut text or a missing field: stop, leave the rest in the queue and say what happened.
 6. Finish with what was changed, what was not and why. To put an old text back: `HQ applied <Q#>` shows it, and they decide.

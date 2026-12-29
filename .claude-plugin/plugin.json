@@ -1,6 +1,6 @@
 {
   "name": "linkedin-hq",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "description": "Seven connected agents for your LinkedIn: profile x-ray, topic radar, reference people, posts in your voice, network growth, replies and weekly results. Asks before it writes, nothing goes out without you. English and Portuguese. Installing it for someone? Use the command in INSTALL.md: its last part, `hq.py start`, begins the first questions in the same conversation.",
   "author": {"name": "vitorantoniazzi", "url": "https://github.com/vitorantoniazzi"},
   "homepage": "https://github.com/vitorantoniazzi/linkedin-hq",
