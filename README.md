@@ -43,7 +43,7 @@ You need Claude Code and Python 3.9 or newer. There is nothing else to install. 
 | "What is happening in my field?" `/linkedin-hq:radar` | News, studies and debates with source and date, and an angle you can defend. |
 | "Who are the references?" `/linkedin-hq:people` | People to follow and peers to know, with proof of why, then personal comments and invitations. |
 | "Open the panel here" `/linkedin-hq:panel` | The panel beside the chat, which stays pinned in the sidebar. Its buttons answer in that chat. |
-| "What should I post?" `/linkedin-hq:ideas` | Topics from your profile, your readers' questions, the radar and your results, or a plan for the week. |
+| "What should I post?" `/linkedin-hq:ideas` | Topics from your profile, your readers' questions, the radar and your results, in the order of your taste. Edit, keep or discard them, and see a preview before any post is written. |
 | "Analyse my profile" `/linkedin-hq:xray` | Photo, banner, headline, About, experience and posts: a score with proof, rewrites and a 30-day plan. |
 | `/linkedin-hq:startwork` | The morning run: every agent that has work does it, in the right order. |
 | `/linkedin-hq:handoff` | The evening close: what went out, what came back, what to learn. |
@@ -79,6 +79,8 @@ These rules are code, not requests to a model:
 - a radar topic needs a recent source, a person needs proof, an x-ray grade needs evidence;
 - only approved texts of your own profile can be applied in the browser, and the text that was there is kept first;
 - only approved posts can be published. There is no code here that sends messages, invitations, comments or reactions.
+
+The order of the ideas is arithmetic too, not a guess: it counts what you published, approved, kept, edited and discarded, every idea says why it is there, and you can overrule any theme in the panel.
 
 Numbers that are not in your memory are flagged before you approve. Limits are in [`config/rulebook.json`](config/rulebook.json); put your own values in `~/linkedin-hq/rulebook.json`.
 

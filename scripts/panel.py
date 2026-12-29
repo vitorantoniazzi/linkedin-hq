@@ -18,6 +18,7 @@ from pathlib import Path
 
 import core
 import flow
+import ideas
 import listen
 import publish
 import xray
@@ -37,7 +38,7 @@ def snapshot(state):
                     key=lambda p: p["relevance"], reverse=True)
     spec = xray.rubric()
     return {"config": state["config"], "missing": core.missing_setup(state), "next": flow.next_steps(state),
-            "people": people, "queue": state["queue"], "ideas": core.new_ideas(state), "jobs": state["jobs"],
+            "people": people, "queue": state["queue"], "ideas": ideas.ranked(state), "kept": ideas.saved(state), "taste": ideas.taste(state), "sites": state["sites"], "jobs": state["jobs"],
             "xrays": state["xrays"][-6:], "rubric": spec, "report": core.report(state), "running": core.running(state),
             "last_run": {a: core.last_run(state, a) for a in core.AGENTS}, "network": state["network"][-12:],
             "linkedin": publish.connection(state), "can_publish": publish.connection(state)["status"] == "on",
@@ -130,7 +131,19 @@ class Handler(BaseHTTPRequestHandler):
                 elif self.path == "/api/schedule":
                     out = core.schedule(state, data["id"], data["at"])
                 elif self.path == "/api/drop-idea":
-                    out = core.drop_idea(state, data["id"])
+                    out = ideas.drop(state, data["id"], data.get("reason", "none"))
+                elif self.path == "/api/edit-idea":
+                    out = ideas.edit(state, data["id"], {f: str(data[f]) for f in ideas.FIELDS if f in data})
+                elif self.path == "/api/keep-idea":
+                    out = ideas.keep(state, data["id"], bool(data["on"]))
+                elif self.path == "/api/ask-preview":
+                    out = ideas.ask(state, data["id"], str(data.get("note", "")))
+                elif self.path == "/api/taste":
+                    out = ideas.tune(state, data["theme"], data.get("wish", "auto"), bool(data.get("add")), bool(data.get("remove")))
+                elif self.path == "/api/site":
+                    out = ideas.add_site(state, data["url"], theme=data.get("theme", ""))
+                elif self.path == "/api/drop-site":
+                    out = ideas.drop_site(state, data["id"])
                 elif self.path == "/api/idea":
                     out = core.add_idea(state, data["title"], t("Ideia sua", "Your idea"), "user")
                 elif self.path == "/api/stage":

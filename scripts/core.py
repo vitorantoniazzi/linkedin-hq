@@ -57,7 +57,7 @@ def rules():
 # ---------- storage ----------
 
 def empty():
-    return {"version": 1, "config": {"setup": []}, "ideas": [], "jobs": [], "people": [], "queue": [],
+    return {"version": 1, "config": {"setup": []}, "ideas": [], "sites": [], "taste": {}, "jobs": [], "people": [], "queue": [],
             "posts": [], "xrays": [], "network": [], "linkedin": {}, "runs": [], "seq": {}}
 
 
@@ -207,7 +207,7 @@ def missing_setup(state):
 
 # ---------- ideas and content jobs ----------
 
-def add_idea(state, title, why, source, angle="", pillar="", url="", day=""):
+def add_idea(state, title, why, source, angle="", pillar="", url="", day="", secondary=False):
     if source not in AGENTS + ("user",):
         raise RuleError(t("origem desconhecida", "unknown source"))
     if not title.strip() or not why.strip():
@@ -217,13 +217,17 @@ def add_idea(state, title, why, source, angle="", pillar="", url="", day=""):
         check_url(url)
         if days_since(check_day(day)) > rules()["radar_fresh_days"]:
             raise RuleError(t("assunto antigo demais para o radar", "too old for the radar"))
+        import ideas
+        twin = ideas.same_news(state, title, url)
+        if twin:
+            return ideas.join(twin, url)
     elif url:
         check_url(url)
     for idea in state["ideas"]:
         if similar(idea["title"], title) >= 0.8:
             raise RuleError(t(f"já existe parecida: {idea['id']}", f"similar one exists: {idea['id']}"))
     idea = {"id": next_id(state, "I"), "title": title.strip(), "why": why.strip(), "source": source,
-            "angle": angle, "pillar": pillar, "url": url, "date": day, "status": "new", "created": stamp()}
+            "angle": angle, "pillar": pillar, "url": url, "date": day, "secondary": bool(secondary), "status": "new", "created": stamp()}
     state["ideas"].append(idea)
     return idea
 
@@ -232,12 +236,6 @@ def new_ideas(state):
     """Open ideas; radar topics leave by themselves once they are old news."""
     fresh = rules()["radar_fresh_days"]
     return [i for i in state["ideas"] if i["status"] == "new" and not (i["source"] == "topic-scout" and days_since(i["date"]) > fresh)]
-
-
-def drop_idea(state, id_):
-    idea = find(state, "ideas", id_)
-    idea["status"] = "dropped"
-    return idea
 
 
 def add_job(state, lang, audience, tone, goal, topic="", idea="", fmt="text", notes="", when=""):
@@ -359,7 +357,7 @@ def warnings_for(kind, body, sources=""):
 
 def all_sources(state, job="", person=""):
     """Everything a number may come from. Ids, links and timestamps are left out: a clock is not a source."""
-    noise = ("id", "url", "proof", "created", "history", "measured_at", "answered", "queue", "source_post")
+    noise = ("id", "url", "proof", "created", "history", "measured_at", "answered", "queue", "source_post", "preview")  # a preview is the team's own text, not a source
     facts = lambda x: json.dumps({k: v for k, v in x.items() if k not in noise}, ensure_ascii=False)
     text = "\n".join(read_memory(m) for m in MEMORY)
     if person:

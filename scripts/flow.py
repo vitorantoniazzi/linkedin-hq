@@ -2,6 +2,7 @@
 from datetime import datetime
 
 import core
+import ideas as bank
 import publish
 import xray
 from core import OPEN, days_since, t
@@ -118,6 +119,7 @@ def context(state, agent):
            "goal": conf.get("goal", ""), "topic": conf.get("topic", ""),
            "changes_requested": [{k: q[k] for k in ("id", "kind", "title", "body", "note", "person", "job", "section")}
                                  for q in state["queue"] if q["agent"] == agent and q["status"] == "changes"],
+           "taste": bank.taste(state)["themes"] if agent in ("topic-scout", "ghostwriter", "profile-analyst") else [],
            "themes": mine["pillars"] if mine else [], "keywords": mine["keywords"] if mine else []}
     if agent == "profile-analyst":
         out.update(memory=pick("positioning", "profile", "audience", "stories", "learnings"), profile_url=conf.get("profile_url", ""),
@@ -126,7 +128,7 @@ def context(state, agent):
     elif agent == "topic-scout":
         out.update(memory=pick("positioning", "audience", "learnings", "profile"), fresh_days=cfg["radar_fresh_days"],
                    references=[p for p in known if p["role"] == "reference"],
-                   already_there=[i["title"] for i in state["ideas"]][-40:], best_posts=core.report(state, 60)["posts"][:5])
+                   already_there=[i["title"] for i in state["ideas"]][-40:], sites=state["sites"], discarded=bank.discarded(state), best_posts=core.report(state, 60)["posts"][:5])
     elif agent == "reference-scout":
         out.update(memory=pick("positioning", "audience", "profile", "learnings"), known=known,
                    declined=[p["headline"] or p["name"] for p in state["people"] if p["stage"] == "skipped"][-20:])
@@ -136,8 +138,8 @@ def context(state, agent):
                    jobs=[{**j, "idea": ideas.get(j["idea"])} for j in state["jobs"] if j["status"] == "open"],
                    approved_posts=[q["body"] for q in finished if q["kind"] == "post"][-5:], your_edits=edits("post"),
                    already_covered=[j["topic"] for j in state["jobs"]][-30:],
-                   rejected_ideas=[i["title"] for i in state["ideas"] if i["status"] == "dropped"][-20:],
-                   ideas=core.new_ideas(state), results=core.report(state, 28)["posts"][:10])
+                   rejected_ideas=bank.discarded(state),
+                   ideas=bank.ranked(state), previews_wanted=[i for i in state["ideas"] if i["status"] in ("new", "saved") and i.get("wanted") and (i.get("asked") or not i.get("preview"))], results=core.report(state, 28)["posts"][:10])
     elif agent == "network-builder":
         out.update(memory=pick("positioning", "voice", "profile", "stories", "learnings"), people=to_approach(state),
                    invites_left=core.invites_left(state), invite_max_chars=cfg["invite_max_chars"],

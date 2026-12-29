@@ -5,7 +5,7 @@ from unittest import mock
 
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "scripts"))
-import core, flow, hook, listen, panel, publish, xray
+import core, flow, hook, ideas, listen, panel, publish, xray
 
 URL = "https://www.linkedin.com/in/"
 INV_A = "Ana, your study on model audits changed how I review pilots. I work on the same question."
@@ -185,6 +185,81 @@ class Posts(Base):
             job = core.add_job(self.s, "en", "a", "t", "g", "topic")
         self.assertNotIn("37", core.all_sources(self.s, job["id"]))
 
+    def idea(self, title, theme="", source="user", **more):
+        return core.add_idea(self.s, title, "w", source, pillar=theme, **more)["id"]
+
+    def test_idea_is_edited_kept_and_discarded(self):
+        i = self.idea("Why pilots stop")
+        ideas.preview(self.s, i, {"opening": "o", "angle": "a", "points": ["1", "2"], "lang": "en"})
+        self.assertEqual(ideas.edit(self.s, i, {"title": "Why good pilots stop", "id": "I9", "status": "used"})["status"], "new")
+        self.assertTrue(core.find(self.s, "ideas", i)["preview"]["stale"])
+        self.blocked("needs a title", ideas.edit, self.s, i, {"title": " "})
+        ideas.keep(self.s, i); self.assertEqual((ideas.ranked(self.s), len(ideas.saved(self.s))), ([], 1))
+        ideas.keep(self.s, i, False); self.assertEqual(len(ideas.ranked(self.s)), 1)
+        self.blocked("reason", ideas.drop, self.s, i, "because")
+        ideas.drop(self.s, i, "angle"); self.blocked("already", ideas.edit, self.s, i, {"title": "x"})
+        self.assertEqual(ideas.discarded(self.s)[0]["reason"], "angle")
+        ideas.keep(self.s, i, False); self.assertEqual(len(ideas.ranked(self.s)), 1)
+        radar = self.idea("Fresh news", source="topic-scout", url=URL + "a", day=date.today().isoformat()); ideas.keep(self.s, radar)
+        core.find(self.s, "ideas", radar)["date"] = "2020-01-01"; self.assertEqual(len(ideas.saved(self.s)), 1)
+
+    def test_preview_comes_before_the_post_and_is_no_source(self):
+        i = self.idea("Why pilots stop")
+        ideas.ask(self.s, i, "shorter"); self.assertEqual([x["id"] for x in flow.context(self.s, "ghostwriter")["previews_wanted"]], [i])
+        self.blocked("2 to 6 points", ideas.preview, self.s, i, {"opening": "o", "angle": "a", "points": ["1"], "lang": "en"})
+        self.blocked("too long", ideas.preview, self.s, i, {"opening": "o" * 1500, "angle": "a", "points": ["1", "2"], "lang": "en"})
+        out = ideas.preview(self.s, i, {"opening": "8734 pilots stopped.", "angle": "a", "points": ["one", "two"], "lang": "en"})
+        self.assertEqual((out["preview"]["after"], "asked" in out, self.s["queue"], self.s["jobs"]), ("shorter", False, [], []))
+        self.assertIn("8734", " ".join(out["preview"]["warnings"]))
+        self.assertEqual(flow.context(self.s, "ghostwriter")["previews_wanted"], [])
+        job = core.add_job(self.s, "en", "a", "t", "g", idea=i)["id"]
+        self.assertNotIn("8734", core.all_sources(self.s, job))
+
+    def test_preview_is_read_from_plain_text(self):
+        out = ideas.read_preview("Abertura: Uma linha.\nOutra linha.\n\nÂngulo: o dono\n- um\n- dois: \"aspas\"\n", "pt")
+        self.assertEqual(out, {"opening": "Uma linha.\nOutra linha.", "angle": "o dono", "points": ["um", 'dois: "aspas"'], "lang": "pt"})
+
+    def test_taste_follows_what_the_person_did_and_can_be_overruled(self):
+        first = [self.idea(f"{w} one", th) for w, th in (("Bakery", "Bread"), ("Ocean", "Water"))]
+        self.assertTrue(ideas.taste(self.s)["learning"]); self.assertIn("Your own", ideas.ranked(self.s)[0]["because"])
+        for w in ("Oven", "Flour", "Crust"):
+            i = self.idea(f"{w} two", "Bread"); ideas.keep(self.s, i); ideas.edit(self.s, i, {"notes": "n"})
+        for w in ("Tide", "Wave"):
+            ideas.drop(self.s, self.idea(f"{w} three", "water "), "topic")
+        know = ideas.taste(self.s); points = {x["name"]: x["points"] for x in know["themes"]}
+        self.assertFalse(know["learning"]); self.assertEqual(points, {"Bread": 8, "Water": -6})
+        order = ideas.ranked(self.s); self.assertEqual([i["id"] for i in order], first)
+        self.assertIn("you kept 3", order[0]["because"]); self.assertIn("discarded 2", order[1]["because"])
+        ideas.tune(self.s, "Water", "more"); ideas.tune(self.s, "bread", "less")
+        self.assertEqual([i["id"] for i in ideas.ranked(self.s)], first[::-1]); self.assertIn("asked for more", ideas.ranked(self.s)[0]["because"])
+        self.blocked("unknown theme", ideas.tune, self.s, "Fire", "more")
+        ideas.tune(self.s, "Fire", add=True); self.assertIn("Fire", [x["name"] for x in ideas.taste(self.s)["themes"]])
+        ideas.tune(self.s, "Fire", remove=True); self.assertNotIn("Fire", [x["name"] for x in ideas.taste(self.s)["themes"]])
+
+    def test_one_idea_in_five_is_outside_the_habit(self):
+        for w in ("alpha", "bravo", "charlie", "delta", "echo", "golf", "hotel"):
+            i = self.idea(f"{w} bread", "Bread"); ideas.edit(self.s, i, {"notes": "n"})
+        new = self.idea("violin strings", "Music", source="ghostwriter")
+        order = ideas.ranked(self.s)
+        self.assertEqual((order[4]["id"], order[4]["outside"]), (new, True)); self.assertEqual(sum(i["outside"] for i in order), 1)
+        ideas.tune(self.s, "Music", "less"); self.assertFalse(any(i["outside"] for i in ideas.ranked(self.s)))
+
+    def test_same_news_from_another_site_joins_the_idea(self):
+        today = date.today().isoformat(); news = lambda title, url, **k: core.add_idea(self.s, title, "w", "topic-scout", url=url, day=today, **k)
+        a = news("Half of pilots stop before use", "https://a.example/x", secondary=True); self.assertTrue(a["secondary"])
+        self.assertTrue(news("Half of pilots stop before their use", "https://b.example/y")["joined"])
+        self.assertTrue(news("Another headline", "https://www.a.example/x/")["joined"])
+        self.assertEqual((len(self.s["ideas"]), self.s["ideas"][0]["also"][0]), (1, "https://b.example/y"))
+
+    def test_sites_to_watch(self):
+        s = ideas.add_site(self.s, "example.org/news", theme="Bread", suggested=True); self.assertEqual((s["name"], s["status"]), ("example.org", "suggested"))
+        self.assertEqual(ideas.add_site(self.s, "https://www.example.org/news/")["status"], "on"); self.assertEqual(len(self.s["sites"]), 1)
+        for bad in ("https://www.linkedin.com/feed", "br.linkedin.com"):
+            self.blocked("LinkedIn does not go here", ideas.add_site, self.s, bad)
+        self.blocked("invalid", ideas.add_site, self.s, "nothing"); self.blocked("invalid", ideas.add_site, self.s, "javascript:alert(1)")
+        self.assertEqual(flow.context(self.s, "topic-scout")["sites"], self.s["sites"])
+        ideas.drop_site(self.s, "S1"); self.assertEqual(self.s["sites"], [])
+
     def test_similar_idea_refused(self):
         core.add_idea(self.s, "Why I stopped showing accuracy", "w", "user")
         self.blocked("similar", core.add_idea, self.s, "Why I stopped showing accuracy!", "w", "user")
@@ -200,7 +275,7 @@ class Flow(Base):
         for agent in ("profile-analyst", "topic-scout", "reference-scout"):
             self.assertIn(agent, agents)
         idea = core.add_idea(self.s, "New study on pilots", "w", "topic-scout", url=URL, day=date.today().isoformat())
-        self.assertIn(idea, flow.context(self.s, "ghostwriter")["ideas"])
+        self.assertIn(idea["id"], [i["id"] for i in flow.context(self.s, "ghostwriter")["ideas"]])
         job = core.add_job(self.s, "en", "a", "t", "g", idea=idea["id"]); self.assertIn(("ghostwriter", ["J1"]), self.who())
         self.send(core.enqueue(self.s, "post", "ghostwriter", "t", POST_EN, "w", job=job["id"]))
         self.s["posts"][0]["date"] = (date.today() - timedelta(days=1)).isoformat()
@@ -642,7 +717,7 @@ class Package(Base):
         if real.exists():  # on the computer of who uses the plugin, also look for that person
             state = json.loads(real.read_text("utf-8")); config = state["config"]
             saved = [p.read_text("utf-8") for p in (real.parent / "memory").glob("*.md")]
-            saved += [q.get(k) or "" for q in state["queue"] for k in ("title", "body", "original", "before", "found")] + [i.get("title") or "" for i in state["ideas"]]
+            saved += [q.get(k) or "" for q in state["queue"] for k in ("title", "body", "original", "before", "found")] + [i.get(k) or "" for i in state["ideas"] for k in ("title", "why", "angle", "notes")]
             said, numbers = set().union(*map(phrases, saved)), set(re.findall(r"(?<![\d.,])\d{1,3}(?:[.,]\d{3})+(?![\d])", " ".join(saved)))
             slug = config.get("profile_url", "").rstrip("/").split("/in/")[-1]
             mine = [x for x in (config.get("name", ""), "linkedin.com/in/" + slug if slug else "") if len(x) > 4]

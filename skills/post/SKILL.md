@@ -6,7 +6,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/references/operating.md` first. `HQ` is `python3 "${
 
 # Post
 
-**1. Topic.** Run `HQ status`. Called with a queue id (`Q#`)? Launch `linkedin-hq:ghostwriter` for that item and go to step 5. Called with an idea id (`I#`)? That is the topic. If the user gave a topic or a draft, use it. Otherwise ask, offering the 3 best new `ideas` (label: the title; description: why, and which agent brought it; radar topics carry a source and a date).
+**1. Topic.** Run `HQ status`. Called with a queue id (`Q#`)? Launch `linkedin-hq:ghostwriter` for that item and go to step 5. Called with an idea id (`I#`)? That is the topic; if it has a `preview`, the user has seen it: follow its opening, angle and points, put them in the notes, and ask only what is missing. If the user gave a topic or a draft, use it. Otherwise ask, offering the 3 best new `ideas` (label: the title; description: why, and which agent brought it; radar topics carry a source and a date).
 
 **2. The questions.** One AskUserQuestion call with these four, skipping what the user already said. The first option is the one used last time, or the best guess, marked as recommended:
 1. **Language:** Portuguese or English. If `content_lang` in the config is `pt` or `en`, do not ask: use it and say so in a few words. If the user asks for the other language here, follow it, and ask once if it should be the new default (`HQ config content_lang=<pt|en|ask>`).

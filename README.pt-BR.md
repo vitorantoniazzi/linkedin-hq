@@ -43,7 +43,7 @@ Você precisa do Claude Code e do Python 3.9 ou mais novo. Não há mais nada pa
 | "O que está rolando na minha área?" `/linkedin-hq:radar` | Notícias, estudos e debates com fonte e data, e um ângulo que você pode defender. |
 | "Quem são as referências?" `/linkedin-hq:people` | Quem seguir e quem conhecer, com a prova do porquê, e depois comentários e convites pessoais. |
 | "Abre o painel aqui" `/linkedin-hq:panel` | O painel ao lado da conversa, que fica fixada na barra lateral. Os botões dele respondem nessa conversa. |
-| "O que eu posto?" `/linkedin-hq:ideas` | Temas do seu perfil, das perguntas dos seus leitores, do radar e dos seus resultados, ou um plano para a semana. |
+| "O que eu posto?" `/linkedin-hq:ideas` | Temas do seu perfil, das perguntas dos seus leitores, do radar e dos seus resultados, na ordem do seu gosto. Edite, guarde ou descarte, e veja uma prévia antes de qualquer post ser escrito. |
 | "Analisa meu perfil" `/linkedin-hq:xray` | Foto, capa, título, Sobre, experiência e posts: nota com provas, textos reescritos e plano de 30 dias. |
 | `/linkedin-hq:startwork` | A rotina da manhã: cada agente que tem trabalho faz o seu, na ordem certa. |
 | `/linkedin-hq:handoff` | O fechamento do dia: o que saiu, o que voltou, o que aprender. |
@@ -79,6 +79,8 @@ Estas regras são código, não pedidos ao modelo:
 - assunto do radar exige fonte recente, pessoa exige prova, nota do raio-x exige evidência;
 - só texto aprovado do seu próprio perfil pode ser aplicado pelo navegador, e o que havia antes é guardado primeiro;
 - só post aprovado pode ser publicado. Não existe código aqui que envie mensagens, convites, comentários ou reações.
+
+A ordem das ideias também é conta, não palpite: ela soma o que você publicou, aprovou, guardou, editou e descartou. Cada ideia diz por que está ali, e você pode mudar o peso de qualquer tema no painel.
 
 Números que não estão na sua memória são sinalizados antes de você aprovar. Os limites ficam em [`config/rulebook.json`](config/rulebook.json); coloque os seus em `~/linkedin-hq/rulebook.json`.
 

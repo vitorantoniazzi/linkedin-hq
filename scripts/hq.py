@@ -12,6 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import core  # noqa: E402
 import flow  # noqa: E402
+import ideas  # noqa: E402
 import publish  # noqa: E402
 import xray  # noqa: E402
 from core import RuleError, t  # noqa: E402
@@ -41,8 +42,14 @@ def parser():
     cmd("memory", "save profile, audience, voice, stories or learnings", ("name", {"choices": core.MEMORY}), body, ("--append", flag), ("--partial", flag))
     cmd("setup-done", "mark an optional setup step as done", ("step", {"choices": core.SKIPPABLE}))
     cmd("idea", "add to the idea bank", ("--title", req), ("--why", req), ("--source", req), ("--angle", opt), ("--pillar", opt),
-        ("--url", opt), ("--date", opt))
-    cmd("drop-idea", "discard an idea", "id")
+        ("--url", opt), ("--date", opt), ("--secondary", {"action": "store_true", "help": "only a report about the source was read, not the source"}))
+    cmd("edit-idea", "change an idea as the person asked", "id", *((f"--{f}", {}) for f in ideas.FIELDS))
+    cmd("keep-idea", "keep for later, outside the list; --off brings it back", "id", ("--off", flag))
+    cmd("drop-idea", "discard an idea", "id", ("--reason", {"choices": ideas.REASONS, "default": "none"}), ("--note", opt))
+    cmd("preview", "save the preview of an idea, as text: Opening: ..., Angle: ..., and points starting with - ", "id", ("--lang", {"required": True, "choices": core.LANGS}), body)
+    cmd("taste", "what the person's choices say; --theme with --wish overrules it", ("--theme", opt), ("--wish", {"choices": ideas.WISHES, "default": "auto"}), ("--add", flag), ("--remove", flag))
+    cmd("site", "a site the radar should watch", ("--url", req), ("--name", opt), ("--theme", opt), ("--suggested", flag))
+    cmd("drop-site", "stop watching a site", "id")
     cmd("job", "record the user's answers before a post", ("--lang", req), ("--audience", req), ("--tone", req), ("--goal", req),
         ("--topic", opt), ("--idea", opt), ("--format", {"default": "text"}), ("--notes", opt), ("--when", opt))
     cmd("person", "add a reference or a peer", ("--name", req), ("--url", req), ("--role", {"required": True, "choices": core.ROLES}),
@@ -80,7 +87,7 @@ def status(state):
             "next": flow.next_steps(state), "running": core.running(state),
             "queue": [{k: q[k] for k in ("id", "kind", "agent", "title", "why", "status", "hot", "note", "warnings")}
                       for q in state["queue"] if q["status"] in core.OPEN],
-            "ideas": core.new_ideas(state), "open_jobs": [j for j in state["jobs"] if j["status"] == "open"],
+            "ideas": ideas.ranked(state), "kept_ideas": ideas.saved(state), "taste": ideas.taste(state), "sites": state["sites"], "open_jobs": [j for j in state["jobs"] if j["status"] == "open"],
             "posts": state["posts"][-10:], "linkedin": publish.connection(state), "can_publish": publish.connection(state)["status"] == "on"}
 
 
@@ -175,9 +182,21 @@ def run(a):
             core.mark_setup(s, a.step)
             return {"missing_setup": core.missing_setup(s)}
         if a.cmd == "idea":
-            return core.add_idea(s, a.title, a.why, a.source, a.angle, a.pillar, a.url, a.date)
+            return core.add_idea(s, a.title, a.why, a.source, a.angle, a.pillar, a.url, a.date, a.secondary)
+        if a.cmd == "edit-idea":
+            return ideas.edit(s, a.id, {f: getattr(a, f) for f in ideas.FIELDS})
+        if a.cmd == "keep-idea":
+            return ideas.keep(s, a.id, not a.off)
         if a.cmd == "drop-idea":
-            return core.drop_idea(s, a.id)
+            return ideas.drop(s, a.id, a.reason, a.note)
+        if a.cmd == "taste":
+            return ideas.tune(s, a.theme, a.wish, a.add, a.remove) if a.theme else ideas.taste(s)
+        if a.cmd == "site":
+            return ideas.add_site(s, a.url, a.name, a.theme, a.suggested)
+        if a.cmd == "drop-site":
+            return ideas.drop_site(s, a.id)
+        if a.cmd == "preview":
+            return ideas.preview(s, a.id, ideas.read_preview(text, a.lang))
         if a.cmd == "job":
             return core.add_job(s, a.lang, a.audience, a.tone, a.goal, a.topic, a.idea, a.format, a.notes, a.when)
         if a.cmd == "person":

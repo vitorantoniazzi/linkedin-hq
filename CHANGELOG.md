@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.0
+
+Ideas you can work on: edit, keep for later, discard with a reason, and ask for a preview, with changes, before any post is written. Their order follows what you choose, says why, and can be overruled. The radar starts with the sites you follow, joins repeated news and marks what was read second-hand.
+
 ## 1.4.4
 
 Skills have their own steps: compared with the ones you already have, never deleted, and checked at the end. A text redone at your request says so, and appears in what comes next.

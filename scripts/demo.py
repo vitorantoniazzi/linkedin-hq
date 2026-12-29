@@ -117,6 +117,13 @@ def build(s):
     post(s, idea["title"], t("Todo projeto de IA promete ganhar tempo.\n\nQuase nenhum diz quem vai parar de fazer o quê.\n\nHoje essa é a minha primeira pergunta numa reunião de escopo. Se ninguém sabe responder, o projeto ainda não começou.\n\nQual foi a última tarefa que sumiu de verdade no seu time?",
                              "Every AI project promises to save time.\n\nAlmost none says who will stop doing what.\n\nThat is now my first question in a scoping meeting. If nobody can answer, the project has not started yet.\n\nWhat was the last task that truly disappeared from your team?"), idea["id"])
     core.add_idea(s, t("O contraponto da Carla estava certo", "Carla's counterpoint was right"), t("O post do piloto trouxe 18 comentários, o recorde do mês", "The pilot post brought 18 comments, this month's record"), "growth-analyst")
+    import ideas
+    ideas.add_site(s, "https://example.com/news", t("Notícias de Exemplo", "Example News"), t("Depois do piloto", "After the pilot"))
+    study = next(i["id"] for i in s["ideas"] if i["source"] == "topic-scout")
+    ideas.edit(s, study, {"notes": t("Contar a reunião em que ninguém sabia de quem era a decisão", "Tell the meeting where nobody knew whose decision it was")})
+    ideas.preview(s, study, {"lang": LANG, "opening": t("Metade dos pilotos de IA para antes de alguém usar. Vi isso acontecer, e o modelo funcionava.", "Half of AI pilots stop before anyone uses them. I watched it happen, and the model worked."),
+                             "angle": t("O problema não é o modelo, é a decisão sem dono", "The model is not the problem; the decision has no owner"),
+                             "points": [t("O que o estudo encontrou, com o link", "What the study found, with the link"), t("A reunião em que ninguém sabia de quem era a decisão", "The meeting where nobody knew whose decision it was"), t("A pergunta a fazer antes do próximo piloto", "The question to ask before the next pilot")]})
     core.track(s, "concierge", "start", "demo")
 
 

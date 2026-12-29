@@ -98,7 +98,15 @@ td button{padding:4px 11px;min-height:34px;font-size:14px}
 .before{color:var(--soft);font-size:15px;margin-top:8px}
 .ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
 .idea{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
-.idea h3{font-size:17px;line-height:1.35}.idea .row{margin-top:auto}
+.idea h3{font-size:17px;line-height:1.35}.idea>.row{margin-top:auto}.idea.on{grid-column:1/-1;border-color:var(--deep);padding:22px}.idea.on h3{font-size:21px}
+.idea .open{border:0;background:none;padding:0;min-height:0;font:inherit;font-weight:700;text-align:left;color:inherit;white-space:normal}.idea .open:hover{text-decoration:underline}
+.because{font-size:14px;color:var(--deep)}.tag{display:inline-block;margin-left:8px;background:var(--warm);border-radius:99px;padding:2px 10px;font-size:12.5px}
+.prev{background:#fbf5ef;border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:11px}.prev h4{margin:0;font-size:14px;color:var(--soft)}.prev blockquote{margin:0;padding-left:14px;border-left:4px solid var(--deep);font-size:19px;line-height:1.45}.prev ul{margin:0;padding-left:20px}.prev li{margin:4px 0}.prev .ask{margin:0}
+.chipb{border-radius:99px;font-size:14px;padding:5px 14px;min-height:36px}.why2{border-top:1px solid var(--line);padding-top:12px}.why2 .row{margin-top:8px}
+.edit{display:grid;gap:12px}.edit label{display:grid;gap:5px;font-size:14px;font-weight:600}.edit textarea{min-height:0;margin:0}
+.tools{margin-bottom:14px}.tools [aria-expanded=true]{background:var(--warm)}#ideas>.link,.keptbox{margin-bottom:14px}.keptbox{padding-bottom:14px;border-bottom:1px dashed var(--line)}
+.tastes{list-style:none;margin:14px 0 0;padding:0}.tastes li{display:flex;justify-content:space-between;align-items:center;gap:10px 14px;flex-wrap:wrap;padding:10px 0;margin:0;border-top:1px solid var(--line)}.tastes small{display:block;color:var(--soft)}
+.seg{display:flex;gap:6px}.seg button{font-size:14px;padding:4px 12px;min-height:36px}.seg [aria-pressed=true]{background:var(--ink);color:#fff}
 section[hidden]{display:none}.done{color:var(--soft)}.next .row{justify-content:flex-end}.tick{display:inline-block;width:1.5em;color:#2f6b3a}
 .link{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}.link ol{padding-left:22px;margin:14px 0}.link li{margin-bottom:9px}.link summary{cursor:pointer;color:var(--deep);margin-top:12px;min-height:32px}
 .stats{display:flex;gap:14px;margin-bottom:14px;flex-wrap:wrap}.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 20px;display:flex;gap:10px;align-items:baseline}.stat b{font-size:28px}
@@ -112,7 +120,7 @@ section[hidden]{display:none}.done{color:var(--soft)}.next .row{justify-content:
 .xr .grades{width:100%;margin-top:10px}
 @media(max-width:920px){.cards{grid-template-columns:1fr 1fr}.mini span{display:none}}
 @media(max-width:920px){.tiles{grid-template-columns:1fr 1fr}}
-@media(max-width:620px){.tiles{grid-template-columns:1fr}.me .id{grid-template-columns:auto 1fr}.me .side{grid-column:1/-1;flex-direction:row;justify-content:space-between}.reach div{grid-template-columns:1fr 60px}.reach .bar{display:none}.next li,.xr{grid-template-columns:1fr;gap:4px 14px}.area{grid-template-columns:118px 1fr 34px}.cards{grid-template-columns:1fr}.hero{grid-template-columns:auto 1fr}.hero .row{grid-column:1/-1}.strip{flex-wrap:wrap}.mini{padding:4px 6px}}
+@media(max-width:620px){.ideas{grid-template-columns:1fr}#ideas .ask{flex-wrap:wrap}.idea.on{padding:16px}.tiles{grid-template-columns:1fr}.me .id{grid-template-columns:auto 1fr}.me .side{grid-column:1/-1;flex-direction:row;justify-content:space-between}.reach div{grid-template-columns:1fr 60px}.reach .bar{display:none}.next li,.xr{grid-template-columns:1fr;gap:4px 14px}.area{grid-template-columns:118px 1fr 34px}.cards{grid-template-columns:1fr}.hero{grid-template-columns:auto 1fr}.hero .row{grid-column:1/-1}.strip{flex-wrap:wrap}.mini{padding:4px 6px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 </head>
@@ -185,8 +193,9 @@ async function api(path,data){const r=await fetch(path,data&&{method:"POST",head
 async function act(path,data,msg){try{await api(path,data);drafts.delete(data.id);if(msg)toast(msg)}catch(e){toast(e.message)}await refresh(true)}
 // A button goes to the chat beside the panel, which listens for it. Nobody listening: show the command and let the person choose. Never opens a window by itself.
 let stray="";
-const claude=(cmd,label,main)=>el("button",{class:main?"main":"",onclick:async()=>{
-  try{const r=await api("/api/claude",{command:cmd});stray=r.sent?"":cmd;if(r.sent)toast(T("Pedido enviado ao chat. Se ele estiver ocupado, atende em seguida.","Sent to the chat. If it is busy, it comes next."))}catch(e){toast(e.message,12000)}await refresh(true)}},label);
+async function tell(cmd){
+  try{const r=await api("/api/claude",{command:cmd});stray=r.sent?"":cmd;if(r.sent)toast(T("Pedido enviado ao chat. Se ele estiver ocupado, atende em seguida.","Sent to the chat. If it is busy, it comes next."))}catch(e){toast(e.message,12000)}await refresh(true)}
+const claude=(cmd,label,main)=>el("button",{class:main?"main":"",onclick:()=>tell(cmd)},label);
 function strayView(){
   const cmd=S.chat.listening?"":stray||S.chat.waiting[0]||"";if(S.chat.listening)stray="";
   const close=async()=>{stray="";await api("/api/forget",{command:cmd});refresh(true)};
@@ -375,12 +384,68 @@ function queue(){
   $("queue").replaceChildren(...(ready.length?[el("div",{class:"link",style:"margin-bottom:14px"},el("h3",{},ready.length>1?T(`${ready.length} textos aprovados para o seu perfil`,`${ready.length} approved texts for your profile`):T("1 texto aprovado para o seu perfil","1 approved text for your profile")),el("p",{class:"why"},RISK()),
     ready.length>1&&el("div",{class:"row",style:"margin-top:12px"},claude(`/linkedin-hq:xray apply ${ready.slice(0,19).map(q=>q.id).join(" ")}`,T(`Aplicar os ${Math.min(19,ready.length)} pelo navegador`,`Apply all ${Math.min(19,ready.length)} in the browser`),true)))]:[]),...(items.length?items.map(card):[el("div",{class:"empty"},name?T(`${name} não tem nada na fila.`,`${name} has nothing in the queue.`):later()||T("Fila vazia. Clique em Rodar o time, no topo.","Empty queue. Click Run the team, at the top."))]))}
 
+// Ideas: open one to see it whole, edit it, ask for a preview, and only then make it a post.
+let ideaOpen=null,ideaMode="",ideaDraft={},moreOpen="";
+const WHY=()=>[["topic",T("Não é meu assunto","Not my subject")],["angle",T("Não gostei do ângulo","I dislike the angle")],["covered",T("Já falei disso","I already covered it")],["old",T("Notícia velha","Old news")],["none",T("Sem motivo","No reason")]];
+const site=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch{return u}};
+function showIdea(id,mode=""){ideaOpen=id;ideaMode=mode;ideaDraft={};paint(true)}
+async function previewIdea(i,note=""){try{await api("/api/ask-preview",{id:i.id,note})}catch(e){return toast(e.message)}ideaDraft={};await tell(`/linkedin-hq:ideas preview ${i.id}`)}
+function ideaSource(i){
+  if(!i.url)return null;
+  return el("p",{class:"why"},el("b",{},T("Fonte: ","Source: ")),link(i.url,site(i.url)),i.date?`, ${day(i.date)}`:"",...(i.also||[]).flatMap(u=>[" · ",link(u,site(u))]),i.secondary&&el("span",{class:"tag"},T("Lida em fonte secundária, não no original","Read in a secondary source, not the original")))}
+function ideaForm(i){
+  const f={},row=(k,label,tag,props={})=>{f[k]=el(tag,{...props,oninput:e=>ideaDraft[k]=e.target.value});f[k].value=ideaDraft[k]??i[k]??"";return el("label",{},label,f[k])};
+  return el("form",{class:"edit",onsubmit:async e=>{e.preventDefault();const v={id:i.id};for(const k in f)v[k]=f[k].value;ideaMode="";ideaDraft={};document.activeElement.blur();await act("/api/edit-idea",v,T("Ideia salva","Idea saved"))}},
+    row("title",T("Título","Title"),"input",{required:true}),row("angle",T("Ângulo: o que você defende","Angle: what you stand for"),"textarea",{rows:"2"}),
+    row("pillar",T("Tema","Theme"),"input",{list:"themes"}),row("notes",T("Suas notas: caso, número, opinião","Your notes: a case, a number, an opinion"),"textarea",{rows:"3"}),
+    el("div",{class:"row"},el("button",{class:"main"},T("Salvar","Save")),el("button",{type:"button",onclick:()=>showIdea(i.id)},T("Cancelar","Cancel"))))}
+function ideaPreview(i){
+  const p=i.preview,ask=el("input",{placeholder:T("Pedir um ajuste, com as suas palavras","Ask for a change, in your words"),"aria-label":T("Ajuste na prévia","Change to the preview"),oninput:e=>ideaDraft.ask=e.target.value});ask.value=ideaDraft.ask||"";
+  if(i.wanted&&(!p||i.asked))return el("div",{class:"prev"},el("p",{},el("b",{},T("Prévia pedida ao chat. ","Preview asked in the chat. ")),i.asked?`“${i.asked}”. `:"",T("Ela aparece aqui assim que ficar pronta.","It shows here as soon as it is ready.")),el("div",{class:"row"},el("button",{onclick:()=>previewIdea(i,i.asked||"")},T("Pedir de novo","Ask again"))));
+  if(!p)return el("div",{class:"row"},el("button",{class:"main",onclick:()=>previewIdea(i)},T("Montar prévia","Build a preview")));
+  const other=p.lang==="en"?T("Em português","In Portuguese"):T("Em inglês","In English");
+  return el("div",{class:"prev"},el("h4",{},T("Prévia, ainda não é o post","Preview, not the post yet")),p.stale&&el("p",{class:"warn"},T("Você mudou a ideia depois desta prévia. Peça outra.","You changed the idea after this preview. Ask for another.")),
+    el("blockquote",{},p.opening),el("p",{},el("b",{},T("Ângulo: ","Angle: ")),p.angle),el("ul",{},...p.points.map(x=>el("li",{},x))),
+    p.after&&el("p",{class:"why"},T("Feita com o seu ajuste: ","Made with your change: "),`“${p.after}”`),(p.warnings||[]).length>0&&el("p",{class:"warn"},T("Confira: ","Check: ")+p.warnings.join("; ")),
+    el("div",{class:"row"},...[T("Outro ângulo","Another angle"),T("Mais curto","Shorter"),other].map(x=>el("button",{class:"chipb",onclick:()=>previewIdea(i,x)},x))),
+    el("form",{class:"ask",onsubmit:e=>{e.preventDefault();const v=ask.value.trim();document.activeElement.blur();if(v)previewIdea(i,v)}},ask,el("button",{},T("Pedir","Ask"))),
+    el("div",{class:"row"},claude(`/linkedin-hq:post ${i.id}`,T("Criar post","Create the post"),true),el("small",{},T("Ele entra na fila para você aprovar.","It goes to the queue for your approval."))))}
+function ideaCard(i,kept){
+  const on=ideaOpen===i.id,save=v=>act("/api/keep-idea",{id:i.id,on:v},v?T("Guardada para depois","Kept for later"):T("De volta à lista","Back on the list"));
+  return el("article",{class:"idea"+(on?" on":"")},el("span",{class:"who"},NAMES[i.source]||T("Você","You"),i.pillar?` · ${i.pillar}`:"",i.outside&&el("span",{class:"tag"},T("Para variar","For a change"))),
+    el("h3",{},el("button",{class:"open","aria-expanded":String(on),onclick:()=>showIdea(on?null:i.id)},i.title)),
+    i.because&&el("p",{class:"because"},el("b",{},T("Por que esta: ","Why this one: ")),i.because),
+    ...(on?ideaMode==="edit"?[ideaForm(i)]:[el("p",{},i.why),i.angle&&el("p",{},el("b",{},T("Ângulo: ","Angle: ")),i.angle),i.notes&&el("p",{},el("b",{},T("Suas notas: ","Your notes: ")),i.notes),ideaSource(i),ideaPreview(i)]:[el("p",{class:"why"},i.why),ideaSource(i)]),
+    ideaMode==="drop"&&on?el("div",{class:"why2"},el("p",{},T("Por quê? Ajuda a acertar as próximas.","Why? It helps to get the next ones right.")),el("div",{class:"row"},...WHY().map(([k,n])=>el("button",{class:"chipb",onclick:()=>{ideaOpen=null;ideaMode="";act("/api/drop-idea",{id:i.id,reason:k},T("Descartada","Discarded"))}},n)),el("button",{class:"chipb",onclick:()=>showIdea(i.id)},T("Voltar","Back"))))
+    :!(on&&ideaMode==="edit")&&el("div",{class:"row"},!on&&el("button",{onclick:()=>showIdea(i.id)},i.preview?T("Ver prévia","See the preview"):T("Abrir","Open")),on&&el("button",{onclick:()=>showIdea(i.id,"edit")},T("Editar","Edit")),
+      el("button",{onclick:()=>save(!kept)},kept?T("Trazer de volta","Bring back"):T("Guardar","Keep")),el("button",{onclick:()=>showIdea(i.id,"drop")},T("Descartar","Discard")),on&&el("button",{onclick:()=>showIdea(null)},T("Fechar","Close"))))}
+function didText(d){const n=k=>d[k]||0,say=[[n("post"),T("virou post","became a post")],[n("approved"),T("aprovou","approved")],[n("talked"),T("rendeu conversa","started talk")],[n("kept"),T("guardou","kept")],[n("preview"),T("pediu prévia","asked a preview")],[n("edited"),T("editou","edited")],[n("off_topic"),T("não é meu assunto","not my subject")],[n("rejected"),T("recusou","rejected")]];
+  return say.filter(x=>x[0]).map(([c,w])=>`${w}: ${c}`).join(", ")||T("sem sinais ainda","no signals yet")}
+function tasteView(){
+  const G=S.taste,set=(theme,wish)=>act("/api/taste",{theme,wish}),inp=el("input",{placeholder:T("Outro tema do seu interesse","Another theme you care about"),"aria-label":T("Novo tema","New theme"),required:true,maxlength:"80"});
+  return el("div",{class:"link"},el("h3",{},T("O que entendi do seu gosto","What I understood of your taste")),
+    el("p",{class:"why"},G.learning?T(`Ainda estou aprendendo: ${G.signals} de ${G.enough} sinais. Até lá, a ordem segue a novidade e os temas que você marcar aqui.`,`Still learning: ${G.signals} of ${G.enough} signals. Until then, the order follows what is new and the themes you set here.`)
+      :T("A ordem vem do que você faz: publicar, aprovar, guardar, editar e descartar. Uma em cada cinco ideias vem de fora do seu padrão.","The order comes from what you do: publish, approve, keep, edit and discard. One idea in five comes from outside your habit.")),
+    G.themes.length?el("ul",{class:"tastes"},...G.themes.map(x=>el("li",{},el("div",{},el("b",{},x.name),el("small",{},x.wish==="auto"?didText(x.did):T("definido por você","set by you"))),
+      el("div",{class:"seg",role:"group","aria-label":x.name},...[["less",T("Menos","Less")],["auto",T("Automático","Automatic")],["more",T("Mais","More")]].map(([k,n])=>el("button",{"aria-pressed":String(x.wish===k),onclick:()=>set(x.name,k)},n)),x.added&&el("button",{"aria-label":T(`Remover ${x.name}`,`Remove ${x.name}`),onclick:()=>act("/api/taste",{theme:x.name,remove:true})},"×"))))):el("p",{},T("Nenhum tema ainda. Eles vêm do raio-x e das ideias.","No themes yet. They come from the x-ray and the ideas.")),
+    el("form",{class:"ask",onsubmit:e=>{e.preventDefault();const v=inp.value;document.activeElement.blur();act("/api/taste",{theme:v,add:true},T("Tema incluído","Theme added"))}},inp,el("button",{},T("Incluir","Add"))))}
+function sitesView(){
+  const url=el("input",{placeholder:"exemplo.com/noticias","aria-label":T("Endereço do site","Site address"),required:true}),th=el("input",{placeholder:T("Tema (opcional)","Theme (optional)"),"aria-label":T("Tema do site","Site theme"),list:"themes"});if(!pt())url.placeholder="example.com/news";
+  return el("div",{class:"link"},el("h3",{},T("Onde busco os temas","Where I look for topics")),
+    el("p",{class:"why"},T("Primeiro nestes sites, depois na web aberta. Só entra o que tem link e data recente; a mesma notícia em vários sites vira uma ideia só.","First on these sites, then on the open web. Only what has a link and a recent date gets in; the same news on several sites becomes one idea.")),
+    el("p",{class:"why"},el("b",{},"LinkedIn: "),T("leio só o que aparece na busca pública da web, que mostra pouco. Não navego no feed nem na busca do LinkedIn com a sua conta, porque isso pode restringi-la.","I read only what shows in public web search, which is little. I do not browse the LinkedIn feed or search with your account, because that may get it restricted.")),
+    S.sites.length?el("ul",{class:"tastes"},...S.sites.map(x=>el("li",{},el("div",{},link(x.url,x.name)||x.name,el("small",{},[x.theme||T("todos os temas","every theme"),x.status==="suggested"?T("sugestão do time","suggested by the team"):""].filter(Boolean).join(" · "))),
+      el("div",{class:"seg"},x.status==="suggested"&&el("button",{onclick:()=>act("/api/site",{url:x.url,theme:x.theme},T("Site incluído","Site added"))},T("Aceitar","Accept")),el("button",{onclick:()=>act("/api/drop-site",{id:x.id},T("Site removido","Site removed"))},T("Remover","Remove")))))):el("p",{},T("Nenhum site ainda: a busca usa a web aberta. Inclua os que você já lê.","No sites yet: the search uses the open web. Add the ones you already read.")),
+    el("form",{class:"ask",onsubmit:e=>{e.preventDefault();const d={url:url.value,theme:th.value};document.activeElement.blur();act("/api/site",d,T("Site incluído","Site added"))}},url,th,el("button",{},T("Incluir","Add"))))}
 function ideas(){
-  const news=i=>i.source==="topic-scout",list=[...S.ideas].reverse().sort((a,b)=>news(b)-news(a));
-  $("ideasH").textContent=T("Radar e ideias","Radar and ideas");$("ideasI").textContent=T("Primeiro o que está em pauta agora","What is being discussed now comes first");
-  const inp=el("input",{placeholder:T("Anotar uma ideia sua","Jot down an idea of yours"),"aria-label":T("Nova ideia","New idea"),required:true});
-  $("ideas").replaceChildren(list.length?el("div",{class:"ideas"},...list.map(i=>el("article",{class:"idea"},el("span",{class:"who"},NAMES[i.source]||T("Você","You"),i.pillar?` · ${i.pillar}`:""),el("h3",{},i.title),el("p",{class:"why"},i.why,i.url&&el("span",{},". ",link(i.url,T("Fonte","Source")),i.date?`, ${day(i.date)}`:"")),
-    el("div",{class:"row"},claude(`/linkedin-hq:post ${i.id}`,T("Virar post","Make it a post")),el("button",{onclick:()=>act("/api/drop-idea",{id:i.id},T("Descartada","Discarded"))},T("Descartar","Discard")))))):el("div",{class:"empty"},later()||T("Nenhuma ideia nova. Anote uma abaixo ou rode o time.","No new ideas. Jot one down below or run the team.")),
+  const inp=el("input",{placeholder:T("Anotar uma ideia sua","Jot down an idea of yours"),"aria-label":T("Nova ideia","New idea"),required:true}),fold=(k,n)=>el("button",{"aria-expanded":String(moreOpen===k),onclick:()=>{moreOpen=moreOpen===k?"":k;paint(true)}},n);
+  if(ideaOpen&&![...S.ideas,...S.kept].some(i=>i.id===ideaOpen))ideaOpen=null;
+  $("ideasH").textContent=T("Radar e ideias","Radar and ideas");$("ideasI").textContent=S.taste.learning?T("Ainda aprendendo o seu gosto","Still learning your taste"):T("Na ordem do seu gosto","In the order of your taste");
+  $("ideas").replaceChildren(el("datalist",{id:"themes"},...S.taste.themes.map(x=>el("option",{value:x.name}))),
+    !S.blocked&&el("div",{class:"row tools"},claude("/linkedin-hq:radar",T("Buscar temas agora","Find topics now"),!S.ideas.length),fold("taste",T("Meu gosto","My taste")),fold("sites",T("Sites que acompanho","Sites I follow")),S.kept.length>0&&fold("kept",T(`Guardadas (${S.kept.length})`,`Kept (${S.kept.length})`)))||"",
+    moreOpen==="taste"?tasteView():moreOpen==="sites"?sitesView():"",
+    moreOpen==="kept"&&S.kept.length?el("div",{class:"ideas keptbox"},...S.kept.map(i=>ideaCard(i,true))):"",
+    S.ideas.length?el("div",{class:"ideas"},...S.ideas.map(i=>ideaCard(i))):el("div",{class:"empty"},later()||T("Nenhuma ideia nova. Anote uma abaixo ou busque temas.","No new ideas. Jot one down below or find topics.")),
     el("form",{class:"new",onsubmit:e=>{e.preventDefault();act("/api/idea",{title:inp.value},T("Anotada","Saved"))}},inp,el("button",{},T("Guardar","Save"))))}
 
 function xrayView(){
@@ -422,7 +487,7 @@ function paint(force){
   if($("banner").textContent!==b)$("banner").textContent=b;
   const L=S.config.lang,part=(id,fn,key,box)=>{const k=JSON.stringify([L,key]);if(seen[id]===k&&!force)return;if(!force&&box&&$(box).contains(document.activeElement)&&document.activeElement.matches("input,textarea,select"))return;const f=document.activeElement?.closest?.(".agent"),i=f?[...document.querySelectorAll(".agent")].indexOf(f):-1;fn();seen[id]=k;if(id==="team"&&i>=0)document.querySelectorAll(".agent")[i].focus({preventScroll:true})};
   part("stray",strayView,[S.chat,stray]);part("pin",pinView,[S.shortcut,pinning]);part("top",top,S.config.content_lang,"top");part("about",aboutView,[S.about,S.config,S.missing,S.xrays.length,S.linkedin.status]);part("start",start,[S.missing,S.blocked,S.xrays.length,S.setup]);part("linkedin",linkedinView,[S.linkedin,S.xrays],"linkedin");part("team",team,[S.running,S.last_run,S.missing,S.linkedin,S.next[0],waiting().map(q=>q.agent),S.ideas.length,Math.floor(Date.now()/6e4)]);
-  part("next",next,[S.next,S.blocked]);part("queue",queue,[S.queue,S.jobs,S.can_publish,S.blocked],"queue");part("ideas",ideas,[S.ideas,S.blocked],"ideas");
+  part("next",next,[S.next,S.blocked]);part("queue",queue,[S.queue,S.jobs,S.can_publish,S.blocked],"queue");part("ideas",ideas,[S.ideas,S.kept,S.taste,S.sites,S.blocked],"ideas");
   part("xray",xrayView,S.xrays,"xray");part("people",peopleView,[S.people,S.blocked,S.report.invites_left_this_week]);part("growth",growth,S.report)}
 let asked=0,shownAt=0,waitingReply=false;
 async function refresh(force){
