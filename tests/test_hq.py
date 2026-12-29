@@ -521,6 +521,22 @@ class Server(Base):
 
 
 class Package(Base):
+    def test_commands_lead_the_first_interview(self):
+        import hq
+        def say(*words, text=""):
+            with mock.patch.object(sys, "argv", ["hq.py", *words]), mock.patch.object(sys, "stdin", io.StringIO(text)), mock.patch.object(sys, "stdout", io.StringIO()) as out:
+                hq.main()
+                return json.loads(out.getvalue())
+        with mock.patch.object(panel, "open_panel", return_value={"url": "http://x"}) as opened:
+            self.assertIn("Em que idioma", say("start")["do_now"])
+            self.assertIn("http://x", say("config", "lang=pt")["do_now"]); opened.assert_called_once()
+            self.assertIn("'positioning'", say("memory", "profile", "--body-file", "-", text="a")["do_now"])
+            say("config", "lang=en"); opened.assert_called_once()
+        self.assertNotIn("do_now", core.load()["config"])
+        with core.transaction() as st:
+            self.ready(st)
+        self.assertNotIn("do_now", say("config", "topic=x")); self.assertIn("complete", say("start")["do_now"])
+
     def test_nobodys_data_ships(self):
         """Only the structure is published. Each person's data stays in their own HQ."""
         listed = subprocess.run(["git", "ls-files", "-co", "--exclude-standard"], cwd=str(core.ROOT), capture_output=True, text=True)

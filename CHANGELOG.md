@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.6
+
+During the first interview, the commands themselves say the next step, and choosing the language opens the panel.
+
 ## 1.1.5
 
 The first interview keeps going from one answer to the next, even with other LinkedIn plugins installed.

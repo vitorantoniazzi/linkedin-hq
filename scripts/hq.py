@@ -61,6 +61,7 @@ def parser():
     cmd("xray", "save a graded x-ray (JSON)", body)
     cmd("report", "numbers of the period, or save the weekly page", ("--days", {"type": int, "default": 7}), ("--save", {"help": "file, or - for stdin"}))
     cmd("translate", "switch a post to the other language", "id", ("lang", {"choices": core.LANGS}))
+    cmd("start", "what to do right after installing")
     cmd("connect", "test the LinkedIn token that is already saved (it is entered in the panel, never here)")
     cmd("panel", "open the panel and leave it running", ("--port", {"type": int, "default": int(os.environ.get("HQ_PORT") or 4517)}), ("--stop", flag),
         ("--browser", flag))
@@ -78,7 +79,34 @@ def status(state):
             "posts": state["posts"][-10:], "linkedin": publish.connection(state), "can_publish": publish.connection(state)["status"] == "on"}
 
 
+def guide(state, new_language=False):
+    """While the first interview is open, every command says what comes next, so it never depends on remembering instructions."""
+    missing = core.missing_setup(state)
+    if not missing:
+        return {}
+    out = {"setup_missing": missing, "do_now": f"The first interview is running. Read {core.ROOT}/skills/setup/SKILL.md if you have not, taking ${{CLAUDE_PLUGIN_ROOT}} "
+           f"as {core.ROOT}. Finish step '{missing[0]}' with the person, in this conversation. Store each answer here, then ask the next question."}
+    if new_language:
+        import panel
+        with contextlib.suppress(RuleError, OSError):
+            out["panel"] = panel.open_panel(panel.PORT)["url"]
+            out["do_now"] = (f"First show the panel, {out['panel']}: in the app's browser pane beside the chat or, without one, with `hq.py panel --browser`. "
+                             "Say it fills in by itself with every answer. ") + out["do_now"]
+    return out
+
+
+def start():
+    state = core.load()
+    if not state["config"].get("lang"):
+        return {"installed": True, "do_now": f"Installed, and empty until the person answers. Ask the first question now, in this conversation and in Portuguese: "
+                f"\"Em que idioma vamos conversar?\" (Português, the default, or English). Then read {core.ROOT}/skills/setup/SKILL.md and follow it, taking "
+                f"${{CLAUDE_PLUGIN_ROOT}} as {core.ROOT}. Store the answers with {core.ROOT}/scripts/hq.py, not in your own memory. Use only what the person tells you."}
+    return {"installed": True, "config": state["config"], **(guide(state) or {"do_now": "The setup is complete: keep it, and ask what they want to do."})}
+
+
 def run(a):
+    if a.cmd == "start":
+        return start()
     if a.cmd == "panel":
         import panel
         core.load()
@@ -111,7 +139,10 @@ def run(a):
         if a.cmd == "config":
             if not all("=" in x for x in a.pairs):
                 raise RuleError(t("use chave=valor", "use key=value"))
-            return core.set_config(s, dict(x.split("=", 1) for x in a.pairs))
+            first = not s["config"].get("lang")
+            out = dict(core.set_config(s, dict(x.split("=", 1) for x in a.pairs)))
+            a.first_language = first and "lang" in out
+            return out
         if a.cmd == "memory":
             return core.save_memory(s, a.name, text, a.append, a.partial)
         if a.cmd == "setup-done":
@@ -157,7 +188,10 @@ def main():
         with contextlib.suppress(AttributeError):
             stream.reconfigure(encoding="utf-8")
     try:
-        out = run(parser().parse_args())
+        args = parser().parse_args()
+        out = run(args)
+        if args.cmd in ("config", "memory", "setup-done"):
+            out = {**out, **guide(core.load(), getattr(args, "first_language", False))}
         if out is not None:
             print(json.dumps(out, ensure_ascii=False, indent=1))
     except (RuleError, OSError) as e:

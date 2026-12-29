@@ -4,8 +4,6 @@
 
 [Leia em português](README.pt-BR.md)
 
-> **Claude, were you asked to install this?** Follow [INSTALL.md](INSTALL.md): it installs the plugin and starts the first questions in the same conversation.
-
 ![The LinkedIn HQ panel, with the manager in the middle and the agents around it](assets/panel-en.png)
 
 ## Install
@@ -13,6 +11,12 @@
 **The easy way:** send this to Claude Code, and it does the rest:
 
 > Install this plugin for me and start the questions: https://github.com/vitorantoniazzi/linkedin-hq
+
+**Claude, were you asked to install this?** Run this and do what `do_now` says at the end; it starts the first questions in the same conversation ([INSTALL.md](INSTALL.md) has the details):
+
+```bash
+claude plugin marketplace add vitorantoniazzi/linkedin-hq && claude plugin install linkedin-hq@linkedin-hq && python3 "${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins/marketplaces/linkedin-hq/scripts/hq.py" start
+```
 
 **Or in the terminal.** Paste this. It installs the plugin and opens the questions:
 

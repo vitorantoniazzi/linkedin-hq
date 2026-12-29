@@ -2,5 +2,5 @@
   "name": "linkedin-hq",
   "description": "LinkedIn HQ: a connected team of agents for your LinkedIn, in English and Portuguese.",
   "owner": {"name": "vitorantoniazzi"},
-  "plugins": [{"name": "linkedin-hq", "source": "./", "description": "Seven connected agents that run your LinkedIn, in English or Portuguese. Installing it for someone? Follow INSTALL.md, which starts the first questions in the same conversation."}]
+  "plugins": [{"name": "linkedin-hq", "source": "./", "description": "Seven connected agents that run your LinkedIn, in English or Portuguese. Installing it for someone? Use the command in INSTALL.md: its last part, `hq.py start`, begins the first questions in the same conversation."}]
 }
