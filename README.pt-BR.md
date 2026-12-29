@@ -34,7 +34,7 @@ O Claude pode perguntar se você confia na pasta e pedir permissão para rodar o
 
 Para atualizar: `claude plugin marketplace update linkedin-hq && claude plugin update linkedin-hq@linkedin-hq`.
 
-O passo a passo que o Claude segue está em [Instructions for Claude](README.md#instructions-for-claude).
+O passo a passo que o Claude segue está em [INSTALL.md](INSTALL.md).
 
 ### Requisitos
 

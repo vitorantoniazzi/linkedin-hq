@@ -1,5 +1,7 @@
 # Developing LinkedIn HQ
 
+Asked to install the plugin for someone? That is [INSTALL.md](INSTALL.md), not this file.
+
 This repository is a Claude Code plugin. Try it with `claude --plugin-dir .`; test it with `python3 -m unittest discover -s tests`.
 
 - `scripts/core.py` holds state and rules; `flow.py` decides who works next (`next_steps`) and what each agent receives (`context`); `xray.py`, `publish.py`, `panel.py`, `hook.py` do what their names say. Standard library only, Python 3.9+.

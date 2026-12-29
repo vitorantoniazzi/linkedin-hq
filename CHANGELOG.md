@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.4
+
+The install guide for Claude is a file of its own, INSTALL.md, pointed to from everywhere Claude looks first.
+
 ## 1.1.3
 
 The plugin card points Claude to the install guide, so the questions start even when only the link is sent.
