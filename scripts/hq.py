@@ -56,6 +56,8 @@ def parser():
     cmd("decide", "record a decision the user gave in chat", "id", ("action", {"choices": ("approve", "changes", "reject")}), ("--note", opt))
     cmd("schedule", "schedule an approved post", "id", ("--at", req))
     cmd("sent", "record that the user published or sent it", "id", ("--url", opt))
+    cmd("apply", "approved profile rewrites, checked, ready to type in the browser", ("ids", {"nargs": "+"}), ("--found-file", {"help": "keep the text that is on LinkedIn now (one id); - for stdin"}))
+    cmd("applied", "the rewrite was saved and read again on LinkedIn; also shows the text it replaced", "id")
     cmd("publish", "publish approved posts through LinkedIn's official API", ("id", {"nargs": "?"}), ("--due", flag))
     cmd("post", "update a published post", "id", ("--url", {}), ("--impressions", {"type": int}), ("--reactions", {"type": int}),
         ("--comments", {"type": int}), ("--answered", flag))
@@ -144,6 +146,14 @@ def run(a):
         return {"status": status, "next": flow.next_steps}[a.cmd](state) if a.cmd != "context" else flow.context(state, a.agent)
     text = read_body(a.body_file) if getattr(a, "body_file", None) else ""
     with core.transaction() as s:
+        if a.cmd == "apply":
+            if a.found_file:
+                if len(a.ids) != 1:
+                    raise RuleError(t("guarde um texto por vez", "keep one text at a time"))
+                return core.keep_found(s, a.ids[0], read_body(a.found_file))
+            return [{k: q[k] for k in ("id", "title", "section", "before", "body", "url")} for q in core.to_apply(s, a.ids)]
+        if a.cmd == "applied":
+            return core.applied(s, a.id)
         if a.cmd == "config":
             if not all("=" in x for x in a.pairs):
                 raise RuleError(t("use chave=valor", "use key=value"))

@@ -77,6 +77,7 @@ Estas regras são código, não pedidos ao modelo:
 - nenhum convite parecido com outro ou com cara de venda, e só um por pessoa;
 - limite semanal de convites e diário de comentários; quem pede para parar não é mais abordado;
 - assunto do radar exige fonte recente, pessoa exige prova, nota do raio-x exige evidência;
+- só texto aprovado do seu próprio perfil pode ser aplicado pelo navegador, e o que havia antes é guardado primeiro;
 - só post aprovado pode ser publicado. Não existe código aqui que envie mensagens, convites, comentários ou reações.
 
 Números que não estão na sua memória são sinalizados antes de você aprovar. Os limites ficam em [`config/rulebook.json`](config/rulebook.json); coloque os seus em `~/linkedin-hq/rulebook.json`.
@@ -87,7 +88,7 @@ Funciona sem conexão nenhuma. Tudo abaixo é opcional.
 
 | Opção | Oferece | Atenção |
 |---|---|---|
-| Seu navegador, com Claude in Chrome | lê o seu próprio perfil e seus posts | só quando você pede; usa a sua conta, e o LinkedIn desencoraja automação |
+| Seu navegador, com Claude in Chrome | lê o seu próprio perfil e seus posts e, se você quiser, digita os textos do perfil que você aprovou | só quando você pede; usa a sua conta, e o LinkedIn desencoraja automação |
 | [Cópia dos seus dados](https://www.linkedin.com/mypreferences/d/download-my-data) | perfil, cargos, competências, recomendações e seus posts | oficial; demora a chegar; mensagens e contatos nunca são lidos |
 | Token da API oficial | publica seus posts de texto aprovados, no horário | você cria um app no LinkedIn e cola o token no painel; vale cerca de 60 dias; o painel precisa estar aberto na hora; não lê seu perfil |
 | Conector Apify | comentários de posts públicos | pago por uso |

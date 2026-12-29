@@ -29,4 +29,20 @@ Save the profile text with `HQ memory profile --append --body-file -` and the ad
 
 The full version is in the panel, under X-ray. The score is this plugin's own rubric, not LinkedIn's, and it does not predict search position.
 
-**6. Act.** Offer: review the rewrites now (they are in the queue), write the first post of a theme, or ask to repeat it in 30 days. Approved rewrites are applied by the user on LinkedIn; then `HQ sent <Q#>`.
+**6. Act.** Offer: review the rewrites now (they are in the queue), write the first post of a theme, or ask to repeat it in 30 days. Approved rewrites reach LinkedIn in one of two ways, and they choose: **in the browser**, below, or **by themselves**, copying from the panel; then `HQ sent <Q#>`.
+
+## Apply (`apply Q1 Q7`)
+
+When called with `apply` and item numbers, skip everything above and do only this, under "Applying rewrites" in operating.md.
+
+1. `HQ apply <Q#>...` checks the items and returns the exact texts. Refused: say why and stop there. Never retype or improve a text: what they approved is what goes in.
+2. Say in two lines what will change and that LinkedIn discourages automation and may restrict accounts. They came from the panel's button, which already says it: go on. Otherwise ask for a yes first. No Claude in Chrome here: say so and offer the copy.
+3. Open https://www.linkedin.com/in/me/ and check that it is their profile. Not signed in, a security check or a page that looks different: stop and tell them.
+4. One item at a time, at reading pace:
+   - open the edit form of that field **in the language of the text**. A profile can have a Portuguese and an English version: check which one the form edits, and never put one language over the other. That version does not exist: skip the item and say so;
+   - keep what is there now: `HQ apply <Q#> --found-file -`. If it differs from the item's `before`, they changed it since: show both and ask;
+   - replace the text, leave "Notify network" off, touch no other field, and save;
+   - read the page again. Only if the text is there, whole: `HQ applied <Q#>`.
+   - Skills: only add or reorder, never delete.
+5. Anything unexpected, such as a warning, a cut text or a missing field: stop, leave the rest in the queue and say what happened.
+6. Finish with what was changed, what was not and why. To put an old text back: `HQ applied <Q#>` shows it, and they decide.

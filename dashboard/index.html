@@ -336,7 +336,9 @@ function card(q){
       el("button",{onclick:toggle(ask,note)},T("Pedir ajuste","Request changes")),tr,reject]
     :ready?[
       auto&&el("button",{class:"main",onclick:()=>confirm(T("Publicar agora no seu LinkedIn?","Publish to your LinkedIn now?"))&&act("/api/publish",{id:q.id},T("Publicado","Published"))},T("Publicar agora","Publish now")),
-      el("button",{class:auto?"":"main",onclick:()=>copy(q.body,T("Copiado","Copied"))},T("Copiar texto","Copy text")),
+      byBrowser(q)&&claude(`/linkedin-hq:xray apply ${q.id}`,T("Aplicar pelo navegador","Apply in the browser"),true),
+      byBrowser(q)&&el("button",{onclick:()=>{copy(q.body,T("Copiado. Cole no seu perfil e depois clique em Já atualizei.","Copied. Paste it in your profile, then click I updated it."));if(/^https?:/.test(q.url))open(q.url,"_blank","noopener")}},T("Eu mesmo aplico","I'll do it myself")),
+      !byBrowser(q)&&el("button",{class:auto?"":"main",onclick:()=>copy(q.body,T("Copiado","Copied"))},T("Copiar texto","Copy text")),
       isPost&&q.status!=="sending"&&el("button",{onclick:toggle(plan,at)},q.status==="scheduled"?T("Mudar horário","Change time"):T("Agendar","Schedule")),
       el("button",{onclick:()=>act("/api/sent",{id:q.id,url:url.value},T("Registrado","Recorded"))},isPost?T("Já publiquei","I posted it"):q.kind==="profile"?T("Já atualizei","I updated it"):T("Já enviei","I sent it")),q.status!=="sending"&&tr,reject]
     :[claude(q.kind==="post"?`/linkedin-hq:post ${q.id}`:"/linkedin-hq:startwork",T("Refazer agora","Redo it now")),reject];
@@ -346,12 +348,16 @@ function card(q){
     q.warnings?.length>0&&el("p",{class:"warn",style:"margin:0 0 12px"},T("Confira: ","Check: ")+q.warnings.join("; ")),
     el("div",{class:"row"},...acts,q.url?link(q.url,["profile","invite"].includes(q.kind)?T("Abrir perfil","Open profile"):q.kind==="comment"?T("Abrir post","Open post"):T("Abrir conversa","Open conversation")):who&&link(who.url,T("Abrir perfil","Open profile")),count),
     q.status==="pending"&&ask,ready&&isPost&&plan,ready&&isPost&&el("div",{class:"ask"},url))}
+const byBrowser=q=>q.kind==="profile"&&q.status==="approved"&&S.apply.includes(q.section);
+const RISK=()=>T("O Claude digita só os textos aprovados, no seu perfil, na sua conta já aberta no Chrome, e guarda o que havia antes. O LinkedIn desencoraja automação e pode restringir contas: a escolha é sua.","Claude types only the approved texts, in your profile, in the account already open in Chrome, and keeps what was there before. LinkedIn discourages automation and may restrict accounts: the choice is yours.");
 function queue(){
   const rank=q=>(q.hot?0:10)+({sending:0,approved:1,pending:2,scheduled:3,changes:4})[q.status];
   const items=S.queue.filter(q=>OPEN.includes(q.status)&&(!filter||q.agent===filter)).sort((a,b)=>rank(a)-rank(b)),name=filter&&NAMES[filter];
   $("queueH").textContent=T("Fila de decisão","Decision queue");
   $("queueI").replaceChildren(name?T(`Só ${name}. `,`Only ${name}. `):T("Nada sai sem você.","Nothing goes out without you."),name?el("button",{onclick:()=>{filter=null;paint(true)}},T("Mostrar todos","Show all")):"");
-  $("queue").replaceChildren(...(items.length?items.map(card):[el("div",{class:"empty"},name?T(`${name} não tem nada na fila.`,`${name} has nothing in the queue.`):later()||T("Fila vazia. Clique em Rodar o time, no topo.","Empty queue. Click Run the team, at the top."))]))}
+  const ready=items.filter(byBrowser);
+  $("queue").replaceChildren(...(ready.length?[el("div",{class:"link",style:"margin-bottom:14px"},el("h3",{},ready.length>1?T(`${ready.length} textos aprovados para o seu perfil`,`${ready.length} approved texts for your profile`):T("1 texto aprovado para o seu perfil","1 approved text for your profile")),el("p",{class:"why"},RISK()),
+    ready.length>1&&el("div",{class:"row",style:"margin-top:12px"},claude(`/linkedin-hq:xray apply ${ready.slice(0,19).map(q=>q.id).join(" ")}`,T(`Aplicar os ${Math.min(19,ready.length)} pelo navegador`,`Apply all ${Math.min(19,ready.length)} in the browser`),true)))]:[]),...(items.length?items.map(card):[el("div",{class:"empty"},name?T(`${name} não tem nada na fila.`,`${name} has nothing in the queue.`):later()||T("Fila vazia. Clique em Rodar o time, no topo.","Empty queue. Click Run the team, at the top."))]))}
 
 function ideas(){
   const news=i=>i.source==="topic-scout",list=[...S.ideas].reverse().sort((a,b)=>news(b)-news(a));

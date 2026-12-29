@@ -298,7 +298,7 @@ class Connection(Base):
             for bad in ("rm -rf /", "/other:setup", "/linkedin-hq:setup profile\nmore", "/linkedin-hq:post I1; ls"):
                 self.blocked("unknown command", panel.open_claude, bad)
             run.assert_not_called()
-            panel.open_claude("/linkedin-hq:setup profile"); panel.open_claude("/linkedin-hq:xray https://www.linkedin.com/in/a-b")
+            panel.open_claude("/linkedin-hq:setup profile"); panel.open_claude("/linkedin-hq:xray apply Q1 Q7"); panel.open_claude("/linkedin-hq:xray https://www.linkedin.com/in/a-b")
             if os.name != "nt":
                 self.assertEqual(run.call_args_list[0][0][0][1], "claude://code/new?q=%2Flinkedin-hq%3Asetup%20profile")
 
@@ -329,6 +329,21 @@ class Connection(Base):
             with mock.patch.object(panel, "running_panel", return_value=None):
                 panel.stop_panel(panel.PORT)
             hook.session_start({"source": "startup"}); start.assert_called_once()
+
+    def test_only_approved_profile_texts_reach_the_browser(self):
+        put = lambda section, title: core.enqueue(self.s, "profile", "profile-analyst", title, f"Text about {title}", "why", section=section)["id"]
+        about, banner = put("about", "bakeries"), put("banner", "oceans")
+        self.blocked("not approved", core.to_apply, self.s, [about])
+        for id_ in (about, banner):
+            core.decide(self.s, id_, "approve")
+        self.blocked("by hand", core.to_apply, self.s, [about, banner])
+        id_ = self.post(s=self.ready())["id"]; core.decide(self.s, id_, "approve")
+        self.blocked("only the profile", core.to_apply, self.s, [id_])
+        self.blocked("first keep the text", core.applied, self.s, about)
+        core.keep_found(self.s, about, "Old text"); core.keep_found(self.s, about, "Text about bakeries")
+        self.assertEqual(core.applied(self.s, about)["found_before"], "Old text")
+        self.assertEqual(core.find(self.s, "queue", about)["status"], "sent"); self.assertEqual(core.applied(self.s, about)["found_before"], "Old text")
+        self.blocked("already applied", core.to_apply, self.s, [about])
 
     def test_token_without_a_scope_names_all_three(self):
         self.blocked("openid, profile and w_member_social", self.link, side_effect=urllib.error.HTTPError("u", 403, "no", {}, None))

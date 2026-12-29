@@ -77,6 +77,7 @@ These rules are code, not requests to a model:
 - no invitation that reads like another one or sounds like a sales pitch, and one per person;
 - weekly limit on invitations, daily limit on comments; people who ask to stop are never approached again;
 - a radar topic needs a recent source, a person needs proof, an x-ray grade needs evidence;
+- only approved texts of your own profile can be applied in the browser, and the text that was there is kept first;
 - only approved posts can be published. There is no code here that sends messages, invitations, comments or reactions.
 
 Numbers that are not in your memory are flagged before you approve. Limits are in [`config/rulebook.json`](config/rulebook.json); put your own values in `~/linkedin-hq/rulebook.json`.
@@ -87,7 +88,7 @@ It works with no connection. Each step below is optional.
 
 | Option | Gives | Mind that |
 |---|---|---|
-| Your browser, with Claude in Chrome | reads your own profile and posts | only when you ask; uses your account, and LinkedIn discourages automation |
+| Your browser, with Claude in Chrome | reads your own profile and posts and, if you choose, types the profile texts you approved | only when you ask; uses your account, and LinkedIn discourages automation |
 | [Your data export](https://www.linkedin.com/mypreferences/d/download-my-data) | profile, roles, skills, recommendations, your posts | official; takes time to arrive; messages and contacts are never read |
 | Official API token | publishes your approved text posts, on schedule | you create a LinkedIn app and paste the token in the panel; it lasts about 60 days; the panel must be open at the time; it cannot read your profile |
 | Apify connector | comments on public posts | paid per use |

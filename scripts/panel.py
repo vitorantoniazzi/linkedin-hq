@@ -40,13 +40,13 @@ def snapshot(state):
             "xrays": state["xrays"][-6:], "rubric": spec, "report": core.report(state), "running": core.running(state),
             "last_run": {a: core.last_run(state, a) for a in core.AGENTS}, "network": state["network"][-12:],
             "linkedin": publish.connection(state), "can_publish": publish.connection(state)["status"] == "on",
-            "setup": core.SETUP, "optional": core.SKIPPABLE, "blocked": bool(set(core.missing_setup(state)) & set(core.REQUIRED)), "about": {m: core.read_memory(m) for m in core.MEMORY}, "demo": core.HOME.name == "demo", "home": str(core.HOME), "version": version(),
+            "setup": core.SETUP, "optional": core.SKIPPABLE, "apply": core.APPLY, "blocked": bool(set(core.missing_setup(state)) & set(core.REQUIRED)), "about": {m: core.read_memory(m) for m in core.MEMORY}, "demo": core.HOME.name == "demo", "home": str(core.HOME), "version": version(),
             "shortcut": "on" if SHORTCUT.exists() else "off" if sys.platform == "darwin" else ""}
 
 
 def open_claude(command):
     """Open a new Claude conversation with one of this plugin's commands typed in. It is not sent: the person presses Enter."""
-    if not re.fullmatch(r"/linkedin-hq:[a-z]+( [\w./:%?=&-]{1,300})?", command, re.A):
+    if not re.fullmatch(r"/linkedin-hq:[a-z]+( [\w./:%?=&-]{1,300}){0,20}", command, re.A):
         raise RuleError(t("comando desconhecido", "unknown command"))
     url = "claude://code/new?q=" + urllib.parse.quote(command, safe="")
     try:

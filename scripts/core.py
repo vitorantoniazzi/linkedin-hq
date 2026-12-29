@@ -17,6 +17,7 @@ HOME = Path(os.environ.get("HQ_HOME") or Path.home() / "linkedin-hq").expanduser
 AGENTS = ("profile-analyst", "topic-scout", "reference-scout", "ghostwriter",
           "network-builder", "concierge", "growth-analyst")
 KINDS = ("post", "comment", "reply", "invite", "profile")
+APPLY = ("headline", "about", "experience", "skills")  # profile sections that can be typed in the browser; images are changed by hand
 ROLES = ("reference", "peer")
 STAGES = ("found", "following", "invited", "connected", "skipped", "do_not_contact")
 OPEN = ("pending", "changes", "approved", "scheduled", "sending")
@@ -519,6 +520,36 @@ def schedule(state, id_, at):
         raise RuleError(t("o horário já passou", "that time has passed"))
     item.update(status="scheduled", scheduled_for=when.isoformat())
     return item
+
+
+def to_apply(state, ids):
+    """Approved rewrites of the user's own profile: the only thing that may be typed on LinkedIn through the browser."""
+    items = [find(state, "queue", i) for i in dict.fromkeys(ids)]
+    for q in items:
+        if q["kind"] != "profile":
+            raise RuleError(t(f"{q['id']} não é um texto do seu perfil: só o perfil pode ser editado pelo navegador", f"{q['id']} is not a text of your profile: only the profile can be edited in the browser"))
+        if q["section"] not in APPLY:
+            raise RuleError(t(f"{q['id']} precisa ser trocado à mão ({q['section'] or 'sem seção'})", f"{q['id']} has to be changed by hand ({q['section'] or 'no section'})"))
+        if q["status"] != "approved":
+            raise RuleError(t(f"{q['id']} ainda não foi aprovado ou já foi aplicado", f"{q['id']} is not approved yet, or was already applied"))
+    return items
+
+
+def keep_found(state, id_, text):
+    """What was on LinkedIn before the change, so it can be put back."""
+    item = to_apply(state, [id_])[0]
+    item.setdefault("found", text.strip() or "(vazio / empty)")
+    return {"id": id_, "kept": True, "type_this": item["body"]}
+
+
+def applied(state, id_):
+    item = find(state, "queue", id_)
+    if item["status"] != "sent":
+        to_apply(state, [id_])
+        if not item.get("found"):
+            raise RuleError(t("guarde antes o texto que estava no LinkedIn: apply --found-file", "first keep the text that was on LinkedIn: apply --found-file"))
+        mark_sent(state, id_)
+    return {"id": id_, "status": "sent", "found_before": item.get("found", "")}
 
 
 def mark_sent(state, id_, url=""):

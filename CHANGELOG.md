@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.2.0
+
+Approved profile rewrites can be applied for you, in your browser: one by one or all at once. Optional, only on your own profile, and the text that was there is kept.
+
 ## 1.1.8
 
 The analysis card says when the profile was last analysed, and its score. The token steps list the three required scopes and ask to check them before copying.
