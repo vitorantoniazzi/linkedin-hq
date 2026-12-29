@@ -10,7 +10,7 @@
 
 **The easy way:** send this to Claude Code, and it does the rest:
 
-> Install this plugin for me: https://github.com/vitorantoniazzi/linkedin-hq
+> Install this plugin for me and start the questions: https://github.com/vitorantoniazzi/linkedin-hq
 
 **Or in the terminal.** Paste this. It installs the plugin and opens the questions:
 

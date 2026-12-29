@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.3
+
+The plugin card points Claude to the install guide, so the questions start even when only the link is sent.
+
 ## 1.1.2
 
 Send the repository link to Claude Code and it installs the plugin and starts the questions in the same conversation. A test now refuses personal data in the repository.
