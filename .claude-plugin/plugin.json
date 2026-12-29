@@ -1,6 +1,6 @@
 {
   "name": "linkedin-hq",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Seven connected agents for your LinkedIn: profile x-ray, topic radar, reference people, posts in your voice, network growth, replies and weekly results. Asks before it writes, nothing goes out without you. English and Portuguese.",
   "author": {"name": "vitorantoniazzi", "url": "https://github.com/vitorantoniazzi"},
   "homepage": "https://github.com/vitorantoniazzi/linkedin-hq",

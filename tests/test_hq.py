@@ -1,6 +1,5 @@
 import io, json, os, subprocess, sys, tempfile, threading, unittest, urllib.error, urllib.request, zipfile
 from datetime import date, timedelta
-from http.server import ThreadingHTTPServer
 from pathlib import Path
 from unittest import mock
 
@@ -304,7 +303,7 @@ class Connection(Base):
                 self.assertEqual(run.call_args_list[0][0][0][1], "claude://code/new?q=%2Flinkedin-hq%3Asetup%20profile")
 
     def test_panel_stays_open_and_is_reused(self):
-        with ThreadingHTTPServer(("127.0.0.1", 0), panel.Handler) as probe:
+        with panel.Server(("127.0.0.1", 0), panel.Handler) as probe:
             port = probe.server_address[1]
         with mock.patch.dict(os.environ, {"HQ_HOME": str(core.HOME)}):
             self.addCleanup(panel.stop_panel, port)
@@ -330,6 +329,10 @@ class Connection(Base):
             with mock.patch.object(panel, "running_panel", return_value=None):
                 panel.stop_panel(panel.PORT)
             hook.session_start({"source": "startup"}); start.assert_called_once()
+
+    def test_panel_starts_without_network_lookups(self):
+        with mock.patch("socket.getfqdn", side_effect=AssertionError("network lookup")):
+            panel.Server(("127.0.0.1", 0), panel.Handler).server_close()
 
     def test_connect_saves_only_accepted_token(self):
         refused = urllib.error.HTTPError("u", 401, "no", {}, None)
@@ -483,7 +486,7 @@ class Server(Base):
         super().setUp()
         with core.transaction() as s:
             self.q = self.post(s=s)["id"]
-        self.srv = ThreadingHTTPServer(("127.0.0.1", 0), panel.Handler)
+        self.srv = panel.Server(("127.0.0.1", 0), panel.Handler)
         threading.Thread(target=self.srv.serve_forever, daemon=True).start()
         self.addCleanup(self.srv.server_close); self.addCleanup(self.srv.shutdown)
         self.base = f"http://127.0.0.1:{self.srv.server_address[1]}"

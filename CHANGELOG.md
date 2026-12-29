@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+
+The panel starts at once on slow networks, where it could be mistaken for another program using the port.
+
 ## 1.1.0
 
 One command installs the plugin and opens the questions. The panel opens after the first answer, comes back after a restart and can be pinned: beside a chat, or as a macOS app.

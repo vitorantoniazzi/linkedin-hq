@@ -5,6 +5,7 @@ import os
 import re
 import shlex
 import shutil
+import socketserver
 import subprocess
 import sys
 import threading
@@ -138,6 +139,13 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
 
+class Server(ThreadingHTTPServer):
+    def server_bind(self):
+        """The standard one looks up this computer's name on the network, which can take many seconds."""
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
+
+
 def publisher():
     while True:
         with contextlib.suppress(Exception):
@@ -147,7 +155,7 @@ def publisher():
 
 def serve(port):
     core.load()
-    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    server = Server(("127.0.0.1", port), Handler)
     threading.Thread(target=publisher, daemon=True).start()
     print(f"LinkedIn HQ: http://localhost:{server.server_address[1]}  ({core.HOME})", flush=True)
     with contextlib.suppress(KeyboardInterrupt):
@@ -240,6 +248,11 @@ def start_panel(port):
     child = subprocess.Popen([sys.executable, str(core.ROOT / "scripts" / "hq.py"), "serve", "--port", str(port)], stdin=subprocess.DEVNULL,
                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, cwd=str(core.ROOT.anchor), **detached)
     child.returncode = 0  # it is meant to outlive us; do not warn about it
-    if not wait_for(lambda: running_panel(port)):
+
+    def ready():
+        with contextlib.suppress(RuleError):  # still starting
+            return running_panel(port)
+
+    if not wait_for(ready):
         raise RuleError(t("o painel não abriu", "the panel did not open"))
     return {"url": url, "status": "opened"}
