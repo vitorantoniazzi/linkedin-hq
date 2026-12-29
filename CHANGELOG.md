@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3.0
+
+The profile card can be folded down to its top strip. It starts open, and the panel remembers your choice.
+
 ## 1.2.1
 
 Every example is made up, and the privacy check also refuses numbers and sentences saved by whoever publishes.

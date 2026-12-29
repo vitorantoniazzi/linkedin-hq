@@ -348,6 +348,11 @@ class Connection(Base):
     def test_token_without_a_scope_names_all_three(self):
         self.blocked("openid, profile and w_member_social", self.link, side_effect=urllib.error.HTTPError("u", 403, "no", {}, None))
 
+    def test_profile_card_folds_and_remembers(self):
+        page = (core.ROOT / "dashboard" / "index.html").read_text("utf-8")
+        for part in ('folded=false', 'localStorage.getItem("profile")==="folded"', '"aria-expanded":String(!folded)', "Expandir ▾", "Show all ▾", "Recolher ▴", "Hide ▴"):
+            self.assertIn(part, page)
+
     def test_token_steps_match_everywhere(self):
         for f in (core.ROOT / "dashboard" / "index.html", core.ROOT / "skills" / "automations" / "SKILL.md"):
             for word in ("openid", "profile", "w_member_social", "Permissions", "Sign In with LinkedIn using OpenID Connect"):
