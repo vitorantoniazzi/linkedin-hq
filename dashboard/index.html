@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LinkedIn HQ</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#f4ece4;--card:#fffdf9;--ink:#1b1a17;--soft:#5d564f;--line:#e2d6ca;--clay:#c97b5d;--deep:#a34b2c;--tint:#f3e4df;--warm:#f7dccf;
+--sans:"Space Grotesk",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:16px/1.5 var(--sans);background:var(--bg) radial-gradient(#e2d3c5 1px,transparent 1.2px) 0 0/16px 16px}
+main{max-width:1120px;margin:auto;padding:28px 20px 80px}
+h1,h2,h3,p{margin:0}
+button{font:600 15px var(--sans);cursor:pointer;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 15px;min-height:42px}
+button:hover{border-color:var(--deep)}
+button.main{background:var(--deep);border-color:var(--deep);color:#fff}
+button.main:hover{background:#8a3d22}
+:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+.banner{background:var(--ink);color:#fff;border-radius:12px;padding:12px 16px;margin-bottom:20px}
+.banner:empty{display:none}
+
+.hero{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;background:var(--ink);color:#f7f0e8;border-radius:18px;padding:14px 20px}
+.hero h1{font-size:22px;letter-spacing:-.01em}.hero p{color:#cfc4b8;font-size:15px}.hero b{color:#e9a98f;font-weight:600}
+.strip{display:flex;align-items:center;gap:4px;padding:8px 0 0}
+.mini{display:flex;align-items:center;gap:7px;border:0;background:none;padding:4px 9px;font-size:13px;font-weight:500;min-height:40px}
+.mini:hover,.mini[aria-pressed=true]{background:var(--warm)}.mini.on{background:var(--warm);font-weight:700}.mini.on svg,.agent.on svg{animation:hop .7s steps(2) infinite}
+.fold{margin-left:auto;border:0;background:none;color:var(--deep);font-size:14px;white-space:nowrap}
+.team{margin-bottom:40px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;padding-top:8px}
+.agent{text-align:left;font-weight:400;border-radius:14px;padding:12px;display:grid;grid-template-columns:44px 1fr;gap:4px 12px;align-content:start}
+.agent h3{font-size:15px;font-weight:600}.agent .pic{grid-row:1/3;align-self:start}
+.agent p{font-size:14px;line-height:1.35;color:#3d3833}.agent small{display:block;margin-top:4px;font:12px/1.4 var(--mono);color:var(--soft)}
+.agent.on{border-color:var(--clay);box-shadow:0 0 0 3px #f3d9cb}.agent[aria-pressed=true]{background:#fdf1ea;border-color:var(--deep)}
+.top label{font-size:14px;color:var(--soft);margin-right:auto;display:flex;gap:8px;align-items:center}
+select{font:600 14px var(--sans);color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px;min-height:34px}
+@keyframes hop{50%{transform:translateY(-4px)}}
+
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap;margin:0 0 14px}
+h2{font-size:25px;letter-spacing:-.01em}
+.head span{color:var(--soft)}
+section{margin-bottom:48px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.item.hot{border:2px solid var(--clay)}
+.meta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font:13px var(--mono);color:var(--soft)}
+.meta .flag{background:var(--deep);color:#fff;border-radius:6px;padding:2px 8px}
+.item h3{font-size:19px;margin:6px 0 2px}
+.why{color:var(--soft);font-size:15px}
+textarea,input{width:100%;font:16px/1.55 var(--sans);color:var(--ink);background:#fbf5ef;border:1px solid var(--line);border-radius:10px;padding:12px}
+textarea{margin:12px 0;resize:vertical;field-sizing:content;min-height:84px}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+a{color:var(--deep)}.row a,.row .count{font-size:14px}.row .count{margin-left:auto;color:var(--soft);font-family:var(--mono)}
+.ask{margin-top:12px;display:flex;gap:9px}.ask[hidden]{display:none}
+.empty{background:var(--card);border:1px dashed #cdb9a8;border-radius:16px;padding:22px;color:var(--soft)}
+.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:16px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:11px 14px;border-top:1px solid var(--line);vertical-align:top}
+th{border:0;font-weight:500;color:var(--soft);font-size:14px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td small{display:block;color:var(--soft);font-size:14px}
+td button{padding:4px 11px;min-height:34px;font-size:14px}
+.bar{display:block;height:5px;width:74px;background:var(--tint);border-radius:3px;margin:5px 0 0 auto}.bar i{display:block;height:100%;background:var(--clay);border-radius:3px}
+.refused{margin-top:12px;padding:10px 14px;border-left:3px solid #b3261e;background:#fbeae8;border-radius:8px}
+.badge{margin-left:8px;padding:2px 9px;border-radius:99px;background:var(--deep);color:#fff;font-size:12px;font-weight:600}
+.me{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.me .id{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;padding:22px 24px;background:linear-gradient(110deg,var(--warm),var(--card) 75%)}
+.me .face{width:66px;height:66px;border-radius:50%;background:var(--deep);color:#fff;display:grid;place-items:center;font-size:24px;font-weight:700}
+.me h2{font-size:27px}.me .id p{color:var(--soft)}
+.ring{width:74px;height:74px;border-radius:50%;display:grid;place-items:center;text-align:center;font-weight:700;font-size:17px;background:radial-gradient(var(--card) 57%,transparent 59%),conic-gradient(var(--deep) var(--p),var(--line) 0)}
+.me blockquote{margin:0;padding:20px 24px;font-size:20px;line-height:1.45;font-weight:500;border-top:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}.chip{background:var(--tint);border-radius:99px;padding:4px 12px;font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:0 24px 22px}
+.tile{text-align:left;font-weight:400;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px;background:#fbf5ef;min-width:0}
+.tile[aria-expanded=true]{border-color:var(--deep);background:#fdf1ea}.tile h3{font-size:16px}
+.tile span.it{display:block;font-size:14px;line-height:1.4;color:var(--soft);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.tile span.it b{color:var(--ink);font-weight:600}
+.tile .more{margin-top:auto;color:var(--deep);font-size:14px;font-weight:600}
+.tile.todo{border:1px dashed #cdb9a8;background:none;color:var(--soft)}.tile.just{animation:fill 1.6s ease-out}
+@keyframes fill{0%{background:var(--clay);transform:scale(.97)}100%{background:#fbf5ef}}
+.full{margin:0 24px 22px;padding:18px 20px;border:1px solid var(--line);border-radius:14px}.full h4{margin:14px 0 4px}.full ul{margin:4px 0;padding-left:20px}.full .scroll{border:0;border-radius:0;background:none}.full table{font-size:14px}.full .row{margin-top:16px}
+.reach{border-top:1px solid var(--line);padding:18px 24px 22px}.reach h3{font-size:16px;margin-bottom:10px}
+.reach div{display:grid;grid-template-columns:minmax(0,1fr) 34% 64px;gap:12px;align-items:center;font-size:14px;margin-bottom:7px}.reach div>span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.reach .bar{width:100%;height:10px;margin:0}
+.ready{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.ready span{font-size:14px;color:#2f6b3a;background:#e8f1e6;border-radius:99px;padding:4px 12px}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:10px;max-width:90vw}
+#toast:empty{display:none}
+.top{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-bottom:14px}
+.top button{padding:4px 12px;min-height:34px;font-size:14px}.top button[aria-expanded=true]{background:var(--warm)}.top button[aria-pressed=true]{background:var(--ink);color:#fff}
+.next{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:16px}
+.next li{display:grid;grid-template-columns:170px 1fr auto;gap:14px;padding:13px 18px;border-top:1px solid var(--line);align-items:center}
+.next li:first-child{border:0}.next b{font-weight:600}.next small{display:block;color:var(--soft);font-size:14px}
+.who{font:13px var(--mono);color:var(--deep)}
+.warn{font-size:14px;color:#7a4a00;background:#fbeecd;border-radius:8px;padding:7px 11px;margin-top:10px}
+.before{color:var(--soft);font-size:15px;margin-top:8px}
+.ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.idea{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.idea h3{font-size:17px;line-height:1.35}.idea .row{margin-top:auto}
+section[hidden]{display:none}.done{color:var(--soft)}.next .row{justify-content:flex-end}.tick{display:inline-block;width:1.5em;color:#2f6b3a}
+.link{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}.link ol{padding-left:22px;margin:14px 0}.link li{margin-bottom:9px}.link summary{cursor:pointer;color:var(--deep);margin-top:12px;min-height:32px}
+.stats{display:flex;gap:14px;margin-bottom:14px;flex-wrap:wrap}.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 20px;display:flex;gap:10px;align-items:baseline}.stat b{font-size:28px}
+.new{display:flex;gap:9px;margin-top:14px}
+.xr{display:grid;grid-template-columns:250px 1fr;gap:22px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.big{font-size:64px;line-height:1;font-weight:700;letter-spacing:-.03em}.up{color:#2f6b3a;font-weight:600}
+.area{display:grid;grid-template-columns:150px 1fr 40px;gap:12px;align-items:center;margin-bottom:9px;font-size:15px}
+.area .bar{width:100%;height:9px;margin:0}.area span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.xr h3{font-size:17px;margin:18px 0 8px}.xr ol,.xr ul{margin:0;padding-left:20px}.xr li{margin-bottom:6px}
+.xr details{margin-top:16px}.xr summary{cursor:pointer;color:var(--deep)}
+.xr .grades{width:100%;margin-top:10px}
+@media(max-width:920px){.cards{grid-template-columns:1fr 1fr}.mini span{display:none}}
+@media(max-width:920px){.tiles{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.tiles{grid-template-columns:1fr}.me .id{grid-template-columns:auto 1fr}.reach div{grid-template-columns:1fr 60px}.reach .bar{display:none}.next li,.xr{grid-template-columns:1fr;gap:4px 14px}.area{grid-template-columns:118px 1fr 34px}.cards{grid-template-columns:1fr}.hero{grid-template-columns:auto 1fr}.hero .row{grid-column:1/-1}.strip{flex-wrap:wrap}.mini{padding:4px 6px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="banner" id="banner" role="status"></div>
+  <div class="top" id="top"></div>
+  <div id="pin"></div>
+  <div class="team" id="team"></div>
+  <section id="aboutS"><div id="about"></div></section>
+  <section id="startS"><div class="head"><h2 id="startH"></h2><span id="startI"></span></div><div id="start"></div></section>
+  <section id="nextS"><div class="head"><h2 id="nextH"></h2><span id="nextI"></span></div><div id="next"></div></section>
+  <section id="queueS"><div class="head"><h2 id="queueH"></h2><span id="queueI"></span></div><div id="queue"></div></section>
+  <section id="ideasS"><div class="head"><h2 id="ideasH"></h2><span id="ideasI"></span></div><div id="ideas"></div></section>
+  <section id="peopleS"><div class="head"><h2 id="peopleH"></h2><span id="peopleI"></span></div><div id="people"></div></section>
+  <section id="xrayS"><div class="head"><h2 id="xrayH"></h2><span id="xrayI"></span></div><div id="xray"></div></section>
+  <section id="growthS"><div class="head"><h2 id="growthH"></h2><span id="growthI"></span></div><div id="growth"></div></section>
+  <section id="linkedinS"><div class="head"><h2 id="linkedinH"></h2><span id="linkedinI"></span></div><div id="linkedin"></div></section>
+</main>
+<div id="toast" role="alert"></div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+// Outside text always enters as a text node, never as HTML.
+const el=(tag,props={},...kids)=>{const n=document.createElement(tag);for(const[k,v]of Object.entries(props)){if(k.startsWith("on"))n[k]=v;else if(k==="class")n.className=v;else if(v===true)n.setAttribute(k,"");else if(v!==false&&v!=null)n.setAttribute(k,v)}n.append(...kids.flat().filter(k=>k!=null&&k!==false&&k!==""));return n};
+const link=(url,text)=>/^https?:\/\//.test(url||"")?el("a",{href:url,target:"_blank",rel:"noopener noreferrer"},text):null;
+let S=null,filter=null;const seen={},drafts=new Map();
+const pt=()=>S?.config.lang!=="en",T=(p,e)=>pt()?p:e;
+
+// [Portuguese, short; English, short]
+const WHO={"profile-analyst":["Análise de perfil","Perfil","Profile Analyst","Profile"],"topic-scout":["Radar de assuntos","Assuntos","Topic Scout","Topics"],"reference-scout":["Busca de referências","Referências","Reference Scout","References"],ghostwriter:["Redação","Redação","Ghostwriter","Writing"],"network-builder":["Expansão da rede","Rede","Network Builder","Network"],concierge:["Conversas","Conversas","Concierge","Conversations"],"growth-analyst":["Análise de crescimento","Crescimento","Growth Analyst","Growth"]};
+const NAMES=new Proxy(WHO,{get:(o,k)=>o[k]?.[pt()?0:2]}),short=id=>WHO[id][pt()?1:3];
+const AG=()=>[["profile-analyst",T("Raio-x do perfil: nota, provas e os temas que você pode dominar.","Profile x-ray: score, proof and the themes you can own.")],
+["topic-scout",T("Radar do seu tema: o que está em pauta, com fonte e data.","Radar of your field: what is being discussed, with source and date.")],
+["reference-scout",T("Encontra quem é referência na área e quem vale conhecer.","Finds the references in your field and who is worth knowing.")],
+["ghostwriter",T("Pergunta público, tom e idioma. Depois escreve na sua voz.","Asks audience, tone and language. Then writes in your voice.")],
+["network-builder",T("Convites e comentários pessoais para ampliar sua rede.","Personal invitations and comments to grow your network.")],
+["concierge",T("Rascunha respostas a comentários e mensagens que você recebe.","Drafts replies to the comments and messages you receive.")],
+["growth-analyst",T("Uma página por semana: o que fez você crescer.","One page a week on what made you grow.")]];
+const KIND=()=>({post:"Post",comment:T("Comentário","Comment"),reply:T("Resposta","Reply"),invite:T("Convite","Invitation"),profile:T("Perfil","Profile")});
+const STAGE=()=>({found:T("Sugerida","Suggested"),following:T("Seguindo","Following"),invited:T("Convite enviado","Invited"),connected:T("Na sua rede","Connected")});
+const STATUS=()=>({approved:T("Aprovado, falta enviar","Approved, not sent yet"),scheduled:T("Agendado","Scheduled"),sending:T("Publicando","Publishing"),changes:T("Em ajuste","Being revised")});
+const OPEN=["pending","approved","changes","scheduled","sending"];
+// Pixel critters: [color, x, y, width, height] on a 22 x 18 grid.
+const C="#c97b5d",D="#a85e43",K="#1b1a17",W="#fffdf9",Y="#e0a13c";
+const BODY=[[C,4,8,12,6],[C,2,10,16,2],[D,5,14,1,3],[D,7,14,1,3],[D,12,14,1,3],[D,14,14,1,3]];
+const EYES=[[K,6,9,1,2],[K,13,9,1,2]];
+const ART={
+"topic-scout":[...BODY,...EYES,[K,9,5,1,3],[D,8,4,3,1],[C,12,3,1,1],[Y,14,2,1,1],[C,16,1,1,1]],
+"reference-scout":[...BODY,[K,6,10,1,1],[K,13,10,1,1],[K,17,3,3,1],[K,17,7,3,1],[K,16,4,1,3],[K,20,4,1,3],["#bfe3e6",17,4,3,3],[K,20,8,2,1]],
+"ghostwriter":[...BODY,...EYES,[K,16,8,1,1],[Y,17,7,1,1],[Y,18,6,1,1],[Y,19,5,1,1],[C,20,4,1,1]],
+"network-builder":[...BODY,...EYES,[W,8,12,4,1],[K,17,2,2,2],[K,20,5,2,2],[K,16,6,2,2],[C,19,3,1,1],[C,20,4,1,1],[C,17,4,1,2],[C,18,6,2,1]],
+"concierge":[...BODY,...EYES,[K,6,6,8,1],[K,4,7,2,1],[K,14,7,2,1],[K,3,8,2,3],[K,15,8,2,3],[K,7,12,3,1],[K,17,2,5,3],[K,17,5,1,1],[C,18,3,1,1],[C,20,3,1,1]],
+"growth-analyst":[...BODY,[K,5,8,4,3],[K,11,8,4,3],[K,9,9,2,1],["#c9d8dc",6,9,1,1],["#c9d8dc",12,9,1,1],[W,8,12,4,1]],
+"profile-analyst":[...BODY,...EYES,[W,8,12,4,1],[K,16,2,5,6],["#bfe3e6",17,3,3,4],[C,18,4,1,1],[C,17,6,3,1]],
+ideas:[[Y,8,3,6,6],[Y,7,4,8,4],[W,9,4,1,2],[K,9,9,4,1],["#8b8178",9,10,4,1],[K,9,11,4,1],[Y,4,2,1,1],[Y,17,2,1,1],[Y,3,6,1,1],[Y,18,6,1,1]],
+boss:[...BODY,...EYES,["#f4ece4",7,4,6,3],["#f4ece4",5,7,10,1],["#2f3b63",4,12,12,2],[W,8,11,1,1],[W,11,11,1,1],["#c94f43",9,11,2,3]]};
+function art(name,w){const ns="http://www.w3.org/2000/svg",s=document.createElementNS(ns,"svg");s.setAttribute("viewBox","0 0 22 18");s.setAttribute("width",w);s.setAttribute("aria-hidden","true");s.setAttribute("shape-rendering","crispEdges");for(const[f,x,y,a,b]of ART[name]){const r=document.createElementNS(ns,"rect");for(const[k,v]of Object.entries({fill:f,x,y,width:a,height:b}))r.setAttribute(k,v);s.append(r)}return s}
+
+
+let timer;const toast=(t,ms=5000)=>{$("toast").textContent=t;clearTimeout(timer);timer=setTimeout(()=>$("toast").textContent="",ms)};
+const ago=iso=>{if(!iso)return T("ainda não rodou","has not run yet");const m=Math.max(0,Math.round((Date.now()-new Date(iso))/6e4)),u=m<60?[m,"min"]:m<1440?[Math.round(m/60),"h"]:[Math.round(m/1440),"d"];return m<1?T("rodou agora","just ran"):T(`há ${u.join(" ")}`,`${u.join(" ")} ago`)};
+const hour=iso=>new Date(iso).toLocaleString(pt()?"pt-BR":"en-US",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+const day=iso=>new Date(iso.length>10?iso:iso+"T12:00").toLocaleDateString(pt()?"pt-BR":"en-US",{day:"numeric",month:"short"});
+const time=iso=>new Date(iso).toLocaleString(pt()?"pt-BR":"en-US",{weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+const waiting=()=>S.queue.filter(q=>q.status==="pending");
+const copy=async(text,msg)=>{try{await navigator.clipboard.writeText(text);toast(msg)}catch{toast(T("O navegador não deixou copiar. Selecione o texto e use ⌘C.","The browser blocked copying. Select the text and press ⌘C."))}};
+async function api(path,data){const r=await fetch(path,data&&{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});const j=await r.json();if(!r.ok)throw Error(j.error);return j}
+async function act(path,data,msg){try{await api(path,data);drafts.delete(data.id);if(msg)toast(msg)}catch(e){toast(e.message)}await refresh(true)}
+// The panel asks the system to open a new Claude conversation with the command typed in; the person presses Enter.
+const claude=(cmd,label,main)=>el("button",{class:main?"main":"",onclick:async()=>{
+  try{await api("/api/claude",{command:cmd});toast(T(`Abri uma conversa no Claude. Aperte Enter lá para começar. Se não apareceu, escreva: ${cmd}`,`I opened a conversation in Claude. Press Enter there to start. If you do not see it, type: ${cmd}`),12000)}catch(e){toast(e.message,12000)}}},label);
+const go=id=>$(id).scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});
+
+let pinning=false;
+function pinView(){
+  const on=S.shortcut==="on";
+  $("pin").replaceChildren(pinning?el("div",{class:"link",style:"margin-bottom:14px"},el("h3",{},T("Fixar o painel","Pin the panel")),el("p",{class:"why"},T("Escolha uma ou as duas formas. O painel se atualiza sozinho em qualquer uma.","Choose one or both. The panel updates by itself either way.")),
+    el("ul",{class:"next",style:"margin-top:14px"},
+      el("li",{},el("span",{class:"who"},T("No Claude","In Claude")),el("div",{},el("b",{},T("Ao lado de um chat fixado","Beside a pinned chat")),el("small",{},T("O chat fica no topo da barra lateral, e você responde e clica no mesmo lugar.","The chat stays at the top of the sidebar, and you answer and click in one place."))),claude("/linkedin-hq:panel pin",T("Fixar no Claude","Pin in Claude"),true)),
+      el("li",{},el("span",{class:"who"},T("No computador","On the computer")),el("div",{},el("b",{},S.shortcut?T("Um aplicativo LinkedIn HQ","A LinkedIn HQ app"):T("Nos favoritos do navegador","In the browser bookmarks")),el("small",{},on?T("Criado. Procure por LinkedIn HQ no Spotlight e arraste para o Dock.","Created. Look for LinkedIn HQ in Spotlight and drag it to the Dock."):S.shortcut?T("Abre o painel com um clique, mesmo depois de reiniciar.","Opens the panel in one click, even after a restart."):T("Guarde este endereço: http://localhost:4517","Bookmark this address: http://localhost:4517"))),
+        S.shortcut==="off"&&el("button",{onclick:()=>act("/api/shortcut",{},T("Aplicativo criado na sua pasta Aplicativos","App created in your Applications folder"))},T("Criar atalho","Create shortcut"))))):"")}
+function top(){
+  const cur=S.config.content_lang||"",sel=el("select",{id:"postLang",onchange:e=>act("/api/post-lang",{lang:e.target.value},T("Preferência guardada","Preference saved"))},...[["pt",T("sempre em português","always in Portuguese")],["en",T("sempre em inglês","always in English")],["ask",T("perguntar a cada post","ask at every post")]].map(([v,n])=>el("option",{value:v,selected:(cur||"ask")===v},n)));
+  $("top").replaceChildren(el("label",{},T("Meus posts:","My posts:"),sel),el("button",{"aria-expanded":String(pinning),onclick:()=>{pinning=!pinning;paint(true)}},T("Fixar painel","Pin panel")),...[["pt","Português"],["en","English"]].map(([k,n])=>el("button",{"aria-pressed":String((S.config.lang||"pt")===k),onclick:()=>act("/api/lang",{lang:k})},n)))}
+const linked=()=>S.linkedin.status==="on";
+// What is really pending on this computer. Nothing here is sample data.
+const TODO=()=>[
+ ["lang",T("Escolher o idioma","Choose the language"),T("Do painel e das conversas; os posts têm preferência própria","For the panel and the conversations; posts have their own preference")],
+ ["profile",T("Contar quem você é","Say who you are"),T("Pelo seu navegador ou respondendo três perguntas","From your browser, or by answering three questions")],
+ ["positioning",T("Definir seu posicionamento","Define your positioning"),T("O tema em que você quer ser referência, para quem, e o que te diferencia","The subject you want to be known for, for whom, and what sets you apart")],
+ ["audience",T("Definir o público e a rede que você quer","Define your audience and the network you want"),T("Quem deve ler você e quem você quer por perto","Who should read you and who you want close")],
+ ["voice",T("Ensinar a sua voz","Teach your voice"),T("Três textos seus para os posts soarem como você","Three texts of yours, so posts sound like you")],
+ ["stories",T("Contar suas histórias","Tell your stories"),T("Casos e números reais que viram posts","Real cases and numbers that become posts")],
+ ["linkedin",T("Conectar o LinkedIn","Connect LinkedIn"),T("Para publicar daqui os posts que você aprovar","To publish from here the posts you approve")],
+ ["automations",T("Escolher as automações","Choose the automations"),T("Rotina da manhã, página da semana, lembretes","Morning run, weekly page, reminders")],
+ ["xray",T("Analisar seu perfil","Analyse your profile"),T("O primeiro raio-x, com nota e melhorias","The first x-ray, with a score and improvements")]
+].map(([id,name,why])=>({id,name,why,done:id==="xray"?S.xrays.some(x=>x.self):!S.missing.includes(id)}));
+const later=()=>S.blocked?T("Nada aqui ainda. Os agentes começam depois da configuração.","Nothing here yet. The agents start after the setup."):"";
+const openLinkedin=()=>{const d=document.querySelector("#linkedin details");if(d)d.open=true;go("linkedinS")};
+function start(){
+  const all=TODO(),left=all.filter(x=>!x.done);$("startS").hidden=!left.length;
+  $("startH").textContent=S.blocked?T("Para começar","Getting started"):T("Ainda falta","Still to do");$("startI").textContent=T(`${all.length-left.length} de ${all.length} prontos`,`${all.length-left.length} of ${all.length} done`);
+  const cmd=c=>claude(c,T("Responder","Answer"));
+  $("start").replaceChildren(el("ul",{class:"next"},...left.map(x=>el("li",{},el("span",{class:"who"},S.optional.includes(x.id)?T("opcional","optional"):T("pendente","pending")),
+    el("div",{},el("b",{},x.name),el("small",{},x.why)),el("div",{class:"row"},
+      S.optional.includes(x.id)&&!S.blocked&&el("button",{onclick:()=>act("/api/skip",{step:x.id},T("Pulado","Skipped"))},T("Pular","Skip")),
+      x.id==="lang"?[["pt","Português"],["en","English"]].map(([k,n])=>el("button",{onclick:()=>act("/api/lang",{lang:k})},n)):x.id==="linkedin"?el("button",{onclick:openLinkedin},T("Ver como","See how")):x.id==="xray"?claude("/linkedin-hq:xray",T("Analisar","Analyse")):cmd(`/linkedin-hq:setup ${x.id}`))))),left.length<all.length?el("div",{class:"ready"},...all.filter(x=>x.done).map(x=>el("span",{},"✓ "+x.name))):"")}
+const rich=s=>s.split(/\*\*(.+?)\*\*/).map((x,i)=>i%2?el("b",{},x):x);
+function md(text){
+  const out=[];let list=null,rows=null;
+  for(const raw of text.split("\n")){const line=raw.trim();
+    if(!/^(-|\d+\.) /.test(line))list=null;if(line[0]!=="|")rows=null;
+    if(!line||/^# /.test(line))continue;
+    if(line[0]==="|"){if(/^[|\s:-]+$/.test(line))continue;const cells=line.replace(/^\||\|$/g,"").split("|").map(c=>c.trim());
+      if(!rows){rows=el("table",{});out.push(el("div",{class:"scroll"},rows));rows.append(el("tr",{},...cells.map(c=>el("th",{},...rich(c)))))}else rows.append(el("tr",{},...cells.map(c=>el("td",{},...rich(c)))))}
+    else if(/^#+ /.test(line))out.push(el("h4",{},line.replace(/^#+ /,"")));
+    else if(/^(-|\d+\.) /.test(line)){if(!list)out.push(list=el("ul",{}));list.append(el("li",{},...rich(line.replace(/^(-|\d+\.) /,""))))}
+    else out.push(el("p",{},...rich(line)))}
+  return out}
+let full=null;const fresh=new Set();
+// The team writes these texts freely, so read them loosely and fall back to showing less.
+const plain=x=>x.replace(/\*\*/g,"").trim();
+function gist(text,heads){
+  const lines=text.split("\n").map(l=>l.trim()),h=lines.filter(l=>/^## /.test(l)).map(l=>l.replace(/^## (\d+\.\s*)?/,""));
+  if(heads&&h.length)return h.filter(x=>!/^(regras|rules|identidade|identity|não visto|not seen)/i.test(x)).map(x=>[plain(x),""]);
+  const first=lines.findIndex(l=>/^(-|\d+\.) /.test(l));if(first<0)return lines.filter(l=>l&&l[0]!=="#").slice(0,2).map(l=>["",plain(l)]);
+  const out=[];for(const l of lines.slice(first)){if(!/^(-|\d+\.) /.test(l)){if(l)break;continue}const x=plain(l.replace(/^(-|\d+\.) /,"")),m=x.match(/^([^:]{2,60}):\s*(.*)$/);out.push(m?[m[1],m[2]]:["",x])}
+  return out}
+const field=(text,names)=>plain(text.match(new RegExp(`^[-*\\s]*(?:${names})[^:\\n]{0,20}:[*\\s]*(.+)$`,"im"))?.[1]||"");
+function statement(text){return field(text,"Frase|Sentence|Statement")||plain(text.split("\n").find(l=>l.trim()&&!/^[#|-]/.test(l.trim()))||"").slice(0,260)}
+function reach(text){
+  const rows=text.split("\n").filter(l=>l.trim()[0]==="|").map(l=>l.trim().replace(/^\||\|$/g,"").split("|").map(c=>c.trim()));
+  const at=rows.findIndex(r=>r.some(c=>/^impress/i.test(c)));if(at<0)return[];
+  const n=rows[at].findIndex(c=>/^impress/i.test(c)),name=rows[at].findIndex(c=>/^(assunto|tema|post|subject|topic)/i.test(c));if(name<0)return[];
+  return rows.slice(at+1).map(r=>[plain(r[name]||""),+(r[n]||"").replace(/\D/g,"")]).filter(r=>r[0]&&r[1]).sort((a,b)=>b[1]-a[1]).slice(0,5)}
+function aboutView(){
+  const A=S.about,C=S.config,all=TODO(),done=all.filter(x=>x.done).length,parts=[["positioning",T("Posicionamento","Positioning")],["audience",T("Público","Audience")],["voice",T("Voz","Voice")],["stories",T("Histórias","Stories")],["profile",T("Perfil","Profile")],["learnings",T("O que o time aprendeu","What the team learned")]];
+  $("aboutS").hidden=!parts.some(([k])=>A[k].trim());if($("aboutS").hidden)return;
+  const name=C.name||T("Seu perfil","Your profile"),nums=[...new Set((A.profile.match(/(?:mais de |more than )?\d[\d.,]*\+?\s(?:seguidores|followers|conexões|connections)/gi)||[]))].slice(0,2),say=statement(A.positioning);
+  const tile=([k,n])=>{
+    const text=A[k].trim(),isNew=fresh.has(k);
+    if(!text)return k==="learnings"?null:el("div",{class:"tile todo"},el("h3",{},n),el("span",{class:"it"},S.missing.includes(k)?T("Ainda vazio. Aparece aqui assim que você responder.","Still empty. It appears here as soon as you answer."):T("Você pulou esta parte.","You skipped this part.")),claude(`/linkedin-hq:setup ${k}`,T("Responder","Answer")));
+    const got=k==="positioning"?[[T("Tema","Topic"),C.topic],[T("Objetivo","Goal"),C.goal]].filter(x=>x[1]):k==="profile"?gist(A.profile,true):gist(text,k==="stories");
+    const list=got.length?got:gist(text);
+    return el("button",{class:"tile"+(isNew?" just":""),"aria-expanded":String(full===k),onclick:()=>{full=full===k?null:k;fresh.delete(k);aboutView()}},el("h3",{},n,isNew&&el("span",{class:"badge"},T("novo","new"))),
+      ...list.slice(0,3).map(([b,d])=>el("span",{class:"it"},b&&el("b",{},b+(d?": ":"")),d)),el("span",{class:"more"},full===k?T("Fechar ▴","Close ▴"):list.length>3?T(`Ver tudo (mais ${list.length-3}) ▾`,`See all (${list.length-3} more) ▾`):T("Ver tudo ▾","See all ▾")))};
+  const top=reach(A.profile),max=top[0]?.[1];
+  $("about").replaceChildren(el("div",{class:"me"},
+    el("div",{class:"id"},el("div",{class:"face","aria-hidden":"true"},name.split(/\s+/).filter(Boolean).map(x=>x[0]).filter((x,i,a)=>i===0||i===a.length-1).join("").toUpperCase()),
+      el("div",{},el("h2",{},name),el("p",{},field(A.profile,"Título|Headline|Cargo")),nums.length>0&&el("div",{class:"chips"},...nums.map(x=>el("span",{class:"chip"},x)))),
+      el("div",{class:"ring",style:`--p:${Math.round(done/all.length*100)}%`,role:"img","aria-label":T(`${done} de ${all.length} passos prontos`,`${done} of ${all.length} steps done`),title:T("Passos prontos","Steps done")},`${done}/${all.length}`)),
+    say?el("blockquote",{},say):"",el("div",{class:"tiles",style:say?"":"padding-top:20px"},...parts.map(tile)),
+    full&&A[full].trim()?el("div",{class:"full"},...md(A[full]),full!=="learnings"&&el("div",{class:"row"},claude(`/linkedin-hq:setup ${full}`,T("Corrigir ou completar","Fix or complete")))):"",
+    top.length>1?el("div",{class:"reach"},el("h3",{},T("Seus posts que mais alcançaram gente","Your posts that reached the most people")),...top.map(([t,n])=>el("div",{},el("span",{},t),el("span",{class:"bar"},el("i",{style:`width:${Math.round(n/max*100)}%`})),el("span",{},n.toLocaleString(pt()?"pt-BR":"en-US"))))):""))}
+function linkedinView(){
+  const L=S.linkedin,on=linked(),out=(u,s)=>link(u,s);
+  $("linkedinH").textContent=T("Conexão com o LinkedIn","LinkedIn connection");$("linkedinI").textContent=on?T("Conectado","Connected"):L.status==="expired"?T("Vencida","Expired"):L.status==="unchecked"?T("Token não testado","Token not tested"):T("Nada conectado","Nothing connected");
+  const inp=el("input",{type:"password",autocomplete:"off",required:true,"aria-label":T("Token do LinkedIn","LinkedIn token"),placeholder:T("Cole o token aqui","Paste the token here")});
+  const form=el("form",{class:"ask",onsubmit:async e=>{e.preventDefault();const token=inp.value;inp.value="";document.activeElement.blur();toast(T("Testando com o LinkedIn...","Testing with LinkedIn..."),20000);await act("/api/connect",{token},T("Conectado","Connected"))}},inp,el("button",{class:"main"},T("Conectar","Connect")));
+  $("linkedin").replaceChildren(el("div",{class:"link",style:"margin-bottom:14px"},el("h3",{},T("Analisar meu perfil","Analyse my profile")),
+    el("p",{class:"why"},T("Não precisa conectar nada. Pelo navegador, o Claude só lê o seu perfil, na sua conta já aberta no Chrome. Ou preencha você mesmo, colando textos e imagens.","No connection needed. In the browser, Claude only reads your profile, in the account already open in Chrome. Or fill it in yourself, pasting text and images.")),
+    el("div",{class:"row",style:"margin-top:12px"},claude("/linkedin-hq:xray browser",T("Abrir no navegador (recomendado)","Open in the browser (recommended)"),true),claude("/linkedin-hq:xray manual",T("Preencher eu mesmo","Fill it in myself")))),
+  el("div",{class:"link"},el("h3",{},T("Publicar daqui (opcional)","Publish from here (optional)")),
+    el("p",{},on?T(`Conectado como ${L.name}. O token deve valer até ${day(L.until)}; depois é preciso gerar outro.`,`Connected as ${L.name}. The token should last until ${day(L.until)}; then you generate a new one.`):T("Nada do seu LinkedIn está conectado a este painel.","Nothing from your LinkedIn is connected to this panel.")),
+    on&&!L.posted&&el("p",{class:"why"},T("A permissão para publicar só se confirma no primeiro post.","Permission to publish is only confirmed by the first post.")),
+    el("p",{class:"why"},T("A conexão serve só para publicar posts de texto que você aprovou. Ela não lê seu perfil nem envia convites, comentários ou mensagens.","The connection only publishes text posts you approved. It does not read your profile or send invitations, comments or messages.")),
+    L.status!=="off"&&el("div",{class:"row",style:"margin-top:14px"},el("button",{onclick:()=>act("/api/connect",{},T("O LinkedIn aceitou o token","LinkedIn accepted the token"))},T("Testar conexão","Test connection")),el("button",{onclick:()=>act("/api/disconnect",{},T("Token apagado deste computador","Token deleted from this computer"))},T("Desconectar","Disconnect"))),
+    L.error&&el("p",{class:"refused",role:"status"},el("b",{},T(`Última tentativa não funcionou (${hour(L.error.at)}): `,`The last attempt did not work (${hour(L.error.at)}): `)),L.error.text+"."),
+    el("details",{open:!!L.error},el("summary",{},on?T("Trocar o token","Replace the token"):T("Como conectar","How to connect")),
+      el("ol",{},
+        el("li",{},out("https://www.linkedin.com/developers/apps",T("Abra o portal de desenvolvedores","Open the developer portal")),T(" e clique em "," and click "),el("b",{},"Create app"),T(". Preencha nome, logo e uma página do LinkedIn. Use uma página que você administra ou crie uma sua: o vínculo é permanente.",". Fill in a name, a logo and a LinkedIn Page. Use a Page you manage or create your own: the link is permanent.")),
+        el("li",{},T("No app criado, abra a aba ","In the new app, open the tab "),el("b",{},"Products"),T(" e adicione os dois: "," and add both: "),el("b",{},"Share on LinkedIn"),T(" e "," and "),el("b",{},"Sign In with LinkedIn using OpenID Connect"),"."),
+        el("li",{},out("https://www.linkedin.com/developers/tools/oauth/token-generator",T("Abra o gerador de token","Open the token generator")),T(", escolha o seu app e marque estes escopos: ",", choose your app and tick these scopes: "),el("b",{},"openid"),", ",el("b",{},"profile"),", ",el("b",{},"w_member_social"),"."),
+        el("li",{},T("Gere o token, aprove com a sua conta e clique em ","Generate the token, approve it with your account and click "),el("b",{},"Copy token"),"."),
+        el("li",{},T("Cole abaixo e clique em Conectar. O painel testa na hora. O token fica só neste computador; não cole no chat.","Paste it below and click Connect. The panel tests it right away. The token stays on this computer; do not paste it in the chat."))),form)))}
+
+let open=false;try{open=localStorage.getItem("team")==="open"}catch{}
+function team(){
+  const names=S.running.map(a=>NAMES[a]),n=waiting().length,todo=TODO().filter(x=>!x.done),pick=id=>()=>{filter=filter===id?null:id;paint(true);if(filter)go("queueS")};
+  const step=S.blocked?todo[0].name:S.next.find(x=>x.skill!=="setup")?.do||T("Tudo em dia","All caught up");
+  const hero=el("div",{class:"hero"},art("boss",64),el("div",{},el("h1",{},T("Gerente de LinkedIn","Head of LinkedIn")),
+      el("p",{},el("b",{},names.length?T("Trabalhando agora: ","Working now: "):T("Próximo passo: ","Next step: ")),names.join(", ")||step)),
+    el("div",{class:"row"},S.blocked?claude("/linkedin-hq:setup",T("Começar a configuração","Start the setup"),true):[
+      n>0&&el("button",{class:"main",onclick:()=>{filter=null;paint(true);go("queueS")}},T(`Decidir ${n} ${n===1?"item":"itens"}`,`Decide ${n} ${n===1?"item":"items"}`)),claude("/linkedin-hq:startwork",T("Rodar o time","Run the team"),!n)]));
+  const fold=el("button",{class:"fold",id:"fold","aria-expanded":String(open),onclick:()=>{open=!open;try{localStorage.setItem("team",open?"open":"")}catch{}paint(true);$("fold").focus()}},open?T("Recolher o time ▴","Hide the team ▴"):T("Ver o time ▾","See the team ▾"));
+  const state=id=>S.running.includes(id)?T("trabalhando","working"):S.blocked?T("aguardando configuração","waiting for setup"):ago(S.last_run[id]);
+  const strip=el("div",{class:"strip"},...(open?[]:AG().map(([id])=>el("button",{class:"mini"+(S.running.includes(id)?" on":""),title:`${NAMES[id]}: ${state(id)}`,"aria-label":`${NAMES[id]}: ${state(id)}`,"aria-pressed":String(filter===id),onclick:pick(id)},art(id,28),el("span",{},short(id))))),fold);
+  const cards=open&&el("div",{class:"cards"},...AG().map(([id,desc])=>{const c=waiting().filter(q=>q.agent===id).length;
+      return el("button",{class:"agent"+(S.running.includes(id)?" on":""),"aria-pressed":String(filter===id),onclick:pick(id)},el("span",{class:"pic"},art(id,44)),el("h3",{},NAMES[id]),el("p",{},desc,el("small",{},state(id),c?T(` · ${c} na fila`,` · ${c} in queue`):"")))}),
+    el("button",{class:"agent",onclick:()=>go("ideasS")},el("span",{class:"pic"},art("ideas",44)),el("h3",{},T("Banco de ideias","Idea bank")),el("p",{},T("O que cada agente descobre vira tema de post.","What each agent finds becomes a post topic."),el("small",{},T(`${S.ideas.length} novas`,`${S.ideas.length} new`)))));
+  $("team").replaceChildren(hero,strip,cards||"")}
+
+function next(){
+  $("nextS").hidden=S.blocked;const steps=S.next.filter(n=>n.skill!=="setup");
+  $("nextH").textContent=T("O que vem agora","What comes next");$("nextI").textContent=T("Os agentes seguem esta ordem quando você roda o time","The agents follow this order on /startwork");
+  $("next").replaceChildren(steps.length?el("ul",{class:"next"},...steps.slice(0,6).map(n=>{
+    const cmd=n.skill?`/linkedin-hq:${n.skill}`:"";
+    return el("li",{},el("span",{class:"who"},n.who==="you"?T("Você","You"):NAMES[n.who]),el("div",{},el("b",{},n.do),el("small",{},n.why)),
+      cmd?claude(cmd,T("Fazer agora","Do it now")):n.who!=="you"?null:n.who==="you"&&n.ids.some(i=>i[0]==="Q")&&el("button",{onclick:()=>{filter=null;paint(true);go("queueS")}},T("Abrir","Open")))})):el("div",{class:"empty"},T("Tudo em dia.","All caught up.")))}
+
+function card(q){
+  const who=S.people.find(p=>p.id===q.person),ta=el("textarea",{"aria-label":q.title,readonly:q.status!=="pending"});
+  ta.value=drafts.get(q.id)??q.body;
+  const count=el("span",{class:"count"}),size=()=>count.textContent=T(`${ta.value.length} caracteres`,`${ta.value.length} characters`);size();
+  ta.oninput=()=>{drafts.set(q.id,ta.value);size()};
+  const note=el("input",{placeholder:T("O que mudar? Ex.: mais curto, sem pergunta no fim","What should change? E.g. shorter, no closing question"),"aria-label":T("O que mudar","What to change")});
+  const ask=el("form",{class:"ask",hidden:true,onsubmit:e=>{e.preventDefault();act("/api/decide",{id:q.id,action:"changes",note:note.value},T("Ajuste pedido. Clique em Refazer agora, ou deixe para a rotina da manhã.","Changes requested. Click Redo it now, or leave it for the morning run."))}},note,el("button",{},T("Enviar","Send")));
+  const at=el("input",{type:"datetime-local","aria-label":T("Quando publicar","When to publish")});
+  const plan=el("form",{class:"ask",hidden:true,onsubmit:e=>{e.preventDefault();act("/api/schedule",{id:q.id,at:at.value},S.can_publish?T("Agendado. Sai com o painel aberto.","Scheduled. It goes out while the panel is open."):T("Agendado como lembrete.","Scheduled as a reminder."))}},at,el("button",{},T("Agendar","Schedule")));
+  const url=el("input",{type:"url",placeholder:T("Link do post publicado: os comentários dele trazem gente nova para a rede","Link of the published post: its comments bring new people to your network"),"aria-label":T("Link do post","Post link")});
+  const toggle=(f,i)=>()=>{f.hidden=!f.hidden;if(!f.hidden)i.focus()};
+  const reject=el("button",{onclick:()=>act("/api/decide",{id:q.id,action:"reject"},T("Recusado","Rejected"))},T("Recusar","Reject"));
+  const other=S.jobs.find(j=>j.id===q.job)?.lang==="en"?"pt":"en",tr=q.kind==="post"&&el("button",{onclick:()=>act("/api/translate",{id:q.id,lang:other},T("Pronto. Se o texto ainda não existir, a Redação escreve.","Done. If the text does not exist yet, the Ghostwriter writes it."))},other==="en"?T("Versão em inglês","English version"):T("Versão em português","Portuguese version"));
+  const isPost=q.kind==="post",ready=["approved","scheduled","sending"].includes(q.status);
+  const auto=isPost&&S.can_publish&&q.status!=="sending";
+  const acts=q.status==="pending"?[
+      el("button",{class:"main",onclick:()=>act("/api/decide",{id:q.id,action:"approve",body:ta.value},T("Aprovado","Approved"))},T("Aprovar","Approve")),
+      el("button",{onclick:toggle(ask,note)},T("Pedir ajuste","Request changes")),tr,reject]
+    :ready?[
+      auto&&el("button",{class:"main",onclick:()=>confirm(T("Publicar agora no seu LinkedIn?","Publish to your LinkedIn now?"))&&act("/api/publish",{id:q.id},T("Publicado","Published"))},T("Publicar agora","Publish now")),
+      el("button",{class:auto?"":"main",onclick:()=>copy(q.body,T("Copiado","Copied"))},T("Copiar texto","Copy text")),
+      isPost&&q.status!=="sending"&&el("button",{onclick:toggle(plan,at)},q.status==="scheduled"?T("Mudar horário","Change time"):T("Agendar","Schedule")),
+      el("button",{onclick:()=>act("/api/sent",{id:q.id,url:url.value},T("Registrado","Recorded"))},isPost?T("Já publiquei","I posted it"):q.kind==="profile"?T("Já atualizei","I updated it"):T("Já enviei","I sent it")),q.status!=="sending"&&tr,reject]
+    :[claude(q.kind==="post"?`/linkedin-hq:post ${q.id}`:"/linkedin-hq:startwork",T("Refazer agora","Redo it now")),reject];
+  return el("article",{class:"item"+(q.hot?" hot":"")},
+    el("div",{class:"meta"},q.hot&&el("span",{class:"flag"},T("Importante","Important")),el("span",{},KIND()[q.kind]),el("span",{},NAMES[q.agent]),el("span",{},q.id),STATUS()[q.status]&&el("span",{},STATUS()[q.status]+(q.scheduled_for?`: ${time(q.scheduled_for)}`:""))),
+    el("h3",{},q.title),el("p",{class:"why"},q.why),q.before&&el("p",{class:"before"},T("Hoje: ","Today: "),q.before),q.note&&el("p",{class:"warn"},q.note),ta,
+    q.warnings?.length>0&&el("p",{class:"warn",style:"margin:0 0 12px"},T("Confira: ","Check: ")+q.warnings.join("; ")),
+    el("div",{class:"row"},...acts,q.url?link(q.url,["profile","invite"].includes(q.kind)?T("Abrir perfil","Open profile"):q.kind==="comment"?T("Abrir post","Open post"):T("Abrir conversa","Open conversation")):who&&link(who.url,T("Abrir perfil","Open profile")),count),
+    q.status==="pending"&&ask,ready&&isPost&&plan,ready&&isPost&&el("div",{class:"ask"},url))}
+function queue(){
+  const rank=q=>(q.hot?0:10)+({sending:0,approved:1,pending:2,scheduled:3,changes:4})[q.status];
+  const items=S.queue.filter(q=>OPEN.includes(q.status)&&(!filter||q.agent===filter)).sort((a,b)=>rank(a)-rank(b)),name=filter&&NAMES[filter];
+  $("queueH").textContent=T("Fila de decisão","Decision queue");
+  $("queueI").replaceChildren(name?T(`Só ${name}. `,`Only ${name}. `):T("Nada sai sem você.","Nothing goes out without you."),name?el("button",{onclick:()=>{filter=null;paint(true)}},T("Mostrar todos","Show all")):"");
+  $("queue").replaceChildren(...(items.length?items.map(card):[el("div",{class:"empty"},name?T(`${name} não tem nada na fila.`,`${name} has nothing in the queue.`):later()||T("Fila vazia. Clique em Rodar o time, no topo.","Empty queue. Click Run the team, at the top."))]))}
+
+function ideas(){
+  const news=i=>i.source==="topic-scout",list=[...S.ideas].reverse().sort((a,b)=>news(b)-news(a));
+  $("ideasH").textContent=T("Radar e ideias","Radar and ideas");$("ideasI").textContent=T("Primeiro o que está em pauta agora","What is being discussed now comes first");
+  const inp=el("input",{placeholder:T("Anotar uma ideia sua","Jot down an idea of yours"),"aria-label":T("Nova ideia","New idea"),required:true});
+  $("ideas").replaceChildren(list.length?el("div",{class:"ideas"},...list.map(i=>el("article",{class:"idea"},el("span",{class:"who"},NAMES[i.source]||T("Você","You"),i.pillar?` · ${i.pillar}`:""),el("h3",{},i.title),el("p",{class:"why"},i.why,i.url&&el("span",{},". ",link(i.url,T("Fonte","Source")),i.date?`, ${day(i.date)}`:"")),
+    el("div",{class:"row"},claude(`/linkedin-hq:post ${i.id}`,T("Virar post","Make it a post")),el("button",{onclick:()=>act("/api/drop-idea",{id:i.id},T("Descartada","Discarded"))},T("Descartar","Discard")))))):el("div",{class:"empty"},later()||T("Nenhuma ideia nova. Anote uma abaixo ou rode o time.","No new ideas. Jot one down below or run the team.")),
+    el("form",{class:"new",onsubmit:e=>{e.preventDefault();act("/api/idea",{title:inp.value},T("Anotada","Saved"))}},inp,el("button",{},T("Guardar","Save"))))}
+
+function xrayView(){
+  const x=[...S.xrays].reverse().find(x=>x.self),lang=pt()?"pt":"en";
+  $("xrayH").textContent=T("Raio-x do perfil","Profile x-ray");$("xrayI").textContent=x?T(`Feito em ${day(x.at)}`,`Taken on ${day(x.at)}`):"";
+  if(!x)return $("xray").replaceChildren(el("div",{class:"empty"},T("Nenhum perfil analisado ainda, por isso não há nota. Comece em Analisar meu perfil, mais abaixo: pelo navegador ou preenchendo você mesmo.","No profile analysed yet, so there is no score. Start at Analyse my profile, further down: from the browser or by filling it in yourself.")));
+  const bar=v=>el("span",{class:"bar"},el("i",{style:`width:${v||0}%`}));
+  $("xray").replaceChildren(el("div",{class:"xr"},
+    el("div",{},el("div",{class:"big"},String(x.score)),el("p",{},T("de 100","out of 100"),x.delta?el("span",{class:x.delta>0?"up":""},` (${x.delta>0?"+":""}${x.delta} ${T("desde o último","since last time")})`):""),
+      el("p",{class:"why",style:"margin-top:12px"},T(`${x.coverage}% do perfil avaliado. Critério deste plugin, não do LinkedIn.`,`${x.coverage}% of the profile graded. This plugin's rubric, not LinkedIn's.`))),
+    el("div",{},x.summary&&el("p",{style:"font-size:18px;margin-bottom:18px"},x.summary),
+      ...Object.entries(S.rubric.areas).map(([k,a])=>el("div",{class:"area"},el("span",{},a[lang]),bar(x.areas[k]),el("span",{},x.areas[k]==null?"–":String(x.areas[k])))),
+      x.top_fixes.length>0&&el("h3",{},T("Melhor retorno por esforço","Best return for the effort")),el("ol",{},...x.top_fixes.map(f=>el("li",{},f.fix,el("span",{class:"why"},T(` (até +${f.gain} pontos)`,` (up to +${f.gain} points)`))))),
+      x.pillars.length>0&&el("h3",{},T("Temas para dominar","Themes to own")),el("ul",{},...x.pillars.map(p=>el("li",{},el("b",{},p.name),p.why?": "+p.why:""))),
+      x.benchmark&&el("h3",{},T("Comparação","Comparison")),x.benchmark&&el("p",{},x.benchmark),
+      x.plan30.length>0&&el("h3",{},T("Próximos 30 dias","Next 30 days")),el("ul",{},...x.plan30.map(p=>el("li",{},p))),
+      el("details",{},el("summary",{},T("Ver nota e prova de cada item","See the grade and proof of each item")),el("div",{class:"scroll grades"},el("table",{},el("tbody",{},...Object.entries(S.rubric.items).map(([k,r])=>{const g=x.items[k];const ok=g&&g.score!=null;return el("tr",{},el("td",{},r[lang]),el("td",{class:"n"},ok?`${g.score}/4`:T("não avaliado","not graded")),el("td",{},ok?g.evidence:""))}))))))))}
+
+const table=(heads,rows)=>el("div",{class:"scroll"},el("table",{},el("thead",{},el("tr",{},...heads.map(h=>el("th",{class:h[1]||""},h[0])))),el("tbody",{},...rows)));
+function peopleView(){
+  const P=S.people,tab=role=>P.filter(p=>p.role===role);
+  $("peopleH").textContent=T("Referências e rede","References and network");$("peopleI").textContent=P.length?T(`${S.report.invites_left_this_week} convites disponíveis nesta semana`,`${S.report.invites_left_this_week} invitations left this week`):"";
+  const act1=(p,stage,label)=>el("button",{onclick:()=>act("/api/stage",{id:p.id,stage},T("Atualizado","Updated"))},label);
+  const rows=list=>list.map(p=>el("tr",{},el("td",{},link(p.url,p.name)||p.name,el("small",{},p.headline)),el("td",{},p.why,el("small",{},link(p.proof,T("prova","proof")),p.topics?`, ${p.topics}`:"")),el("td",{},STAGE()[p.stage]),
+    el("td",{},el("div",{class:"row"},p.stage==="found"&&act1(p,"following",T("Já sigo","I follow")),p.stage==="invited"&&act1(p,"connected",T("Aceitou","Accepted")),["found","following"].includes(p.stage)&&act1(p,"skipped",T("Não me interessa","Not for me"))))));
+  const group=(role,title)=>tab(role).length?[el("h3",{style:"margin:18px 0 10px"},title),table([[T("Pessoa","Person")],[T("Por que importa","Why they matter")],[T("Situação","Status")],[""]],rows(tab(role)))]:[];
+  $("people").replaceChildren(...(P.length?[...group("reference",T("Referências para acompanhar","References to follow")),...group("peer",T("Pares para conhecer","Peers to know"))]:[el("div",{class:"empty"},later()||T("Ninguém ainda. Clique em Rodar o time para buscar.","Nobody yet. Click Run the team to search."))]))}
+function growth(){
+  const r=S.report,v=x=>x==null?"–":x.toLocaleString(pt()?"pt-BR":"en-US"),n=r.network,c=r.network_change;
+  $("growthH").textContent=T("O que está crescendo","What is growing");$("growthI").textContent=r.invited?T(`${r.accepted} de ${r.invited} convites aceitos em 7 dias`,`${r.accepted} of ${r.invited} invitations accepted in 7 days`):"";
+  const stat=(k,label)=>el("div",{class:"stat"},el("b",{},v(n?.[k])),el("span",{},label),c[k]?el("span",{class:c[k]>0?"up":""},`${c[k]>0?"+":""}${v(c[k])} ${T("no período","in the period")}`):"");
+  $("growth").replaceChildren(n?el("div",{class:"stats"},stat("connections",T("conexões","connections")),stat("followers",T("seguidores","followers"))):"",
+    r.posts.length?table([["Post"],[T("Comentários","Comments"),"n"],[T("Pessoas novas","New people"),"n"],[T("Reações","Reactions"),"n"],[T("Impressões","Impressions"),"n"]],r.posts.map(p=>el("tr",{},el("td",{},link(p.url,p.title)||p.title,el("small",{},[day(p.date),p.tone,p.audience].filter(Boolean).join(", "))),...["comments","people","reactions","impressions"].map(k=>el("td",{class:"n"},v(p[k]))))))
+    :el("div",{class:"empty"},T("Sem números ainda. Eles aparecem depois do seu primeiro post.","No numbers yet. They appear after your first post.")))}
+
+function paint(force){
+  document.documentElement.lang=pt()?"pt-BR":"en";
+  const b=S.demo?T("Demonstração: pessoas, empresas e números fictícios.","Demo: fictional people, companies and numbers."):"";
+  if($("banner").textContent!==b)$("banner").textContent=b;
+  const L=S.config.lang,part=(id,fn,key,box)=>{const k=JSON.stringify([L,key]);if(seen[id]===k&&!force)return;if(!force&&box&&$(box).contains(document.activeElement)&&document.activeElement.matches("input,textarea,select"))return;const f=document.activeElement?.closest?.(".agent"),i=f?[...document.querySelectorAll(".agent")].indexOf(f):-1;fn();seen[id]=k;if(id==="team"&&i>=0)document.querySelectorAll(".agent")[i].focus({preventScroll:true})};
+  part("pin",pinView,[S.shortcut,pinning]);part("top",top,S.config.content_lang,"top");part("about",aboutView,[S.about,S.config,S.missing,S.xrays.length,S.linkedin.status]);part("start",start,[S.missing,S.blocked,S.xrays.length,S.setup]);part("linkedin",linkedinView,S.linkedin,"linkedin");part("team",team,[S.running,S.last_run,S.missing,S.linkedin,S.next[0],waiting().map(q=>q.agent),S.ideas.length,Math.floor(Date.now()/6e4)]);
+  part("next",next,[S.next,S.blocked]);part("queue",queue,[S.queue,S.jobs,S.can_publish,S.blocked],"queue");part("ideas",ideas,[S.ideas,S.blocked],"ideas");
+  part("xray",xrayView,S.xrays,"xray");part("people",peopleView,[S.people,S.blocked,S.report.invites_left_this_week]);part("growth",growth,S.report)}
+let asked=0,shownAt=0,waitingReply=false;
+async function refresh(force){
+  if(waitingReply&&!force)return;
+  const mine=++asked;let next;waitingReply=true;
+  try{next=await api("/api/state")}catch{$("banner").textContent=T("O painel foi desligado. Peça ao Claude para abrir o painel.","The panel is off. Ask Claude to open the panel.");return}finally{waitingReply=false}
+  if(mine<shownAt)return;shownAt=mine;
+  const old=S;S=next;
+  if(old?.version&&old.version!==S.version&&![...document.querySelectorAll("textarea,input")].some(i=>i.value&&i.value!==i.defaultValue))return location.reload();
+  const changed=old?.about?Object.keys(S.about).filter(k=>S.about[k]!==old.about[k]):[];
+  changed.forEach(k=>{if(S.about[k].trim())fresh.add(k)});
+  if(changed.length)toast(T("Painel atualizado com o que você contou no chat","Panel updated with what you told in the chat"));
+  paint(force)}
+refresh();setInterval(refresh,1000);
+addEventListener("focus",()=>refresh());document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
+})();
+</script>
+</body>
+</html>

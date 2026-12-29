@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "SessionStart": [{"matcher": "startup", "hooks": [{"type": "command", "command": "python3", "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/hook.py"], "timeout": 10}]}],
+    "SubagentStart": [{"matcher": "^linkedin-hq:", "hooks": [{"type": "command", "command": "python3", "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/hook.py"], "timeout": 10}]}],
+    "SubagentStop": [{"matcher": "^linkedin-hq:", "hooks": [{"type": "command", "command": "python3", "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/hook.py"], "timeout": 10}]}],
+    "PreToolUse": [
+      {"matcher": "Bash", "hooks": [{"type": "command", "if": "Bash(*hq.py*)", "command": "python3", "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/hook.py"], "timeout": 10},
+        {"type": "command", "if": "Bash(*linkedin-hq/.env*)", "command": "python3", "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/hook.py"], "timeout": 10}]},
+      {"matcher": "Read", "hooks": [{"type": "command", "if": "Read(**/.env)", "command": "python3", "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/hook.py"], "timeout": 10}]},
+      {"matcher": "Edit|Write", "hooks": [
+        {"type": "command", "if": "Edit(**/state.json)", "command": "python3", "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/hook.py"], "timeout": 10},
+        {"type": "command", "if": "Write(**/state.json)", "command": "python3", "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/hook.py"], "timeout": 10}]},
+      {"matcher": "mcp__.*[Ll]inked[Ii]n.*__(send_message|reply_to_conversation|connect_with_person)", "hooks": [{"type": "command", "command": "python3", "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/hook.py"], "timeout": 10}]}
+    ]
+  }
+}

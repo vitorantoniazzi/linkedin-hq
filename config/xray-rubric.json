@@ -1,0 +1,28 @@
+{
+  "areas": {
+    "search": {"pt": "Busca", "en": "Search"},
+    "content": {"pt": "Conteúdo", "en": "Content"},
+    "positioning": {"pt": "Posicionamento", "en": "Positioning"},
+    "first_look": {"pt": "Primeira impressão", "en": "First impression"},
+    "proof": {"pt": "Prova", "en": "Proof"}
+  },
+  "items": {
+    "headline_keywords": {"area": "search", "points": 8, "pt": "Palavras-chave no título", "en": "Headline keywords", "full": "The terms the audience would type appear naturally in the first half of the headline."},
+    "body_keywords": {"area": "search", "points": 7, "pt": "Palavras-chave no Sobre e nos cargos", "en": "Keywords in About and roles", "full": "The same 5 to 8 terms recur in About, role titles and descriptions, without stuffing."},
+    "skills": {"area": "search", "points": 6, "pt": "Competências", "en": "Skills", "full": "Top skills match the topic the person wants to be known for; unrelated ones do not lead."},
+    "url_location": {"area": "search", "points": 4, "pt": "Endereço do perfil, localização e setor", "en": "URL, location and industry", "full": "Clean custom URL, location and industry filled in and correct for the market targeted."},
+    "topic_focus": {"area": "content", "points": 7, "pt": "Foco dos temas", "en": "Topic focus", "full": "Most recent posts fall into 3 or 4 recognisable themes tied to the positioning."},
+    "rhythm": {"area": "content", "points": 5, "pt": "Frequência", "en": "Rhythm", "full": "A steady cadence over the last 90 days, with no gap above two weeks."},
+    "craft": {"area": "content", "points": 7, "pt": "Gancho, formato e clareza", "en": "Hook, format and clarity", "full": "First lines earn the click, one idea per post, a concrete case or number, varied formats."},
+    "conversation": {"area": "content", "points": 6, "pt": "Conversa", "en": "Conversation", "full": "The person answers comments with substance and comments on others in the same field."},
+    "clarity": {"area": "positioning", "points": 8, "pt": "O que faz, para quem", "en": "What you do and for whom", "full": "A stranger can say in five seconds what the person does, for whom and what changes."},
+    "difference": {"area": "positioning", "points": 6, "pt": "Por que esta pessoa", "en": "Why this person", "full": "A point of view or experience that peers with the same title could not claim."},
+    "consistency": {"area": "positioning", "points": 6, "pt": "Perfil e posts contam a mesma história", "en": "Profile and posts tell one story", "full": "Headline, About, roles and posts all support the same positioning."},
+    "photo": {"area": "first_look", "points": 5, "pt": "Foto (técnica)", "en": "Photo (technical)", "full": "Sharp, well lit, face clearly framed, uncluttered background. Judge the photograph, never the person."},
+    "banner": {"area": "first_look", "points": 5, "pt": "Imagem de capa", "en": "Banner", "full": "States the positioning in a few words, readable on a phone, not covered by the photo."},
+    "opening": {"area": "first_look", "points": 5, "pt": "Primeiras linhas do Sobre", "en": "Opening of About", "full": "The lines visible before 'see more' name the reader's problem and give a reason to go on."},
+    "results": {"area": "proof", "points": 7, "pt": "Resultados nas experiências", "en": "Results in experience", "full": "Recent roles show outcomes with scope and numbers, not duties."},
+    "featured": {"area": "proof", "points": 4, "pt": "Destaques", "en": "Featured", "full": "Up to three current items: strongest post, a proof piece, a way to get in touch."},
+    "recommendations": {"area": "proof", "points": 4, "pt": "Recomendações", "en": "Recommendations", "full": "At least three from the last two years, each naming a specific outcome."}
+  }
+}

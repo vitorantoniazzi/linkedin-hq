@@ -1,0 +1,168 @@
+#!/usr/bin/env python3
+"""LinkedIn HQ command line. Every agent reads with `context` and writes with the other commands."""
+import argparse
+import contextlib
+import json
+import os
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import core  # noqa: E402
+import flow  # noqa: E402
+import publish  # noqa: E402
+import xray  # noqa: E402
+from core import RuleError, t  # noqa: E402
+
+
+def read_body(path):
+    return sys.stdin.read() if path == "-" else Path(path).expanduser().read_text("utf-8")
+
+
+def parser():
+    p = argparse.ArgumentParser(prog="hq.py", description="LinkedIn HQ")
+    sub = p.add_subparsers(dest="cmd", required=True)
+
+    def cmd(name, help_, *args):
+        c = sub.add_parser(name, help=help_)
+        for a in args:
+            names, opts = (a, {}) if isinstance(a, str) else a
+            c.add_argument(names, **opts)
+        return c
+
+    req, opt, flag = {"required": True}, {"default": ""}, {"action": "store_true"}
+    body = ("--body-file", {"required": True, "help": "file, or - for stdin"})
+    cmd("status", "setup, open items and next steps")
+    cmd("next", "ordered list of who should work now")
+    cmd("context", "everything one agent needs from the others", ("agent", {"choices": core.AGENTS}))
+    cmd("config", "save options: lang=pt content_lang=en name=... goal=... topic=... skip=voice", ("pairs", {"nargs": "+"}))
+    cmd("memory", "save profile, audience, voice, stories or learnings", ("name", {"choices": core.MEMORY}), body, ("--append", flag), ("--partial", flag))
+    cmd("setup-done", "mark an optional setup step as done", ("step", {"choices": core.SKIPPABLE}))
+    cmd("idea", "add to the idea bank", ("--title", req), ("--why", req), ("--source", req), ("--angle", opt), ("--pillar", opt),
+        ("--url", opt), ("--date", opt))
+    cmd("drop-idea", "discard an idea", "id")
+    cmd("job", "record the user's answers before a post", ("--lang", req), ("--audience", req), ("--tone", req), ("--goal", req),
+        ("--topic", opt), ("--idea", opt), ("--format", {"default": "text"}), ("--notes", opt), ("--when", opt))
+    cmd("person", "add a reference or a peer", ("--name", req), ("--url", req), ("--role", {"required": True, "choices": core.ROLES}),
+        ("--why", req), ("--proof", {"required": True, "help": "link that shows it"}), ("--headline", opt), ("--topics", opt),
+        ("--relevance", {"type": int, "default": 3}), ("--source-post", opt))
+    cmd("stage", "move a person", "person", ("stage", {"choices": core.STAGES}), ("--note", opt))
+    cmd("network", "record the size of the network", ("--connections", {"type": int}), ("--followers", {"type": int}))
+    cmd("queue", "send a draft to the decision queue", ("kind", {"choices": core.KINDS}), ("--agent", {"required": True, "choices": core.AGENTS}),
+        ("--title", req), ("--why", req), body, ("--person", opt), ("--url", opt), ("--job", opt), ("--section", opt), ("--before", opt), ("--hot", flag))
+    cmd("revise", "resend an item after changes were requested", "id", body)
+    cmd("decide", "record a decision the user gave in chat", "id", ("action", {"choices": ("approve", "changes", "reject")}), ("--note", opt))
+    cmd("schedule", "schedule an approved post", "id", ("--at", req))
+    cmd("sent", "record that the user published or sent it", "id", ("--url", opt))
+    cmd("publish", "publish approved posts through LinkedIn's official API", ("id", {"nargs": "?"}), ("--due", flag))
+    cmd("post", "update a published post", "id", ("--url", {}), ("--impressions", {"type": int}), ("--reactions", {"type": int}),
+        ("--comments", {"type": int}), ("--answered", flag))
+    cmd("import", "read LinkedIn's data export (.zip or folder)", "source")
+    cmd("xray", "save a graded x-ray (JSON)", body)
+    cmd("report", "numbers of the period, or save the weekly page", ("--days", {"type": int, "default": 7}), ("--save", {"help": "file, or - for stdin"}))
+    cmd("translate", "switch a post to the other language", "id", ("lang", {"choices": core.LANGS}))
+    cmd("connect", "test the LinkedIn token that is already saved (it is entered in the panel, never here)")
+    cmd("panel", "open the panel and leave it running", ("--port", {"type": int, "default": int(os.environ.get("HQ_PORT") or 4517)}), ("--stop", flag),
+        ("--browser", flag))
+    cmd("shortcut", "macOS: create the LinkedIn HQ app that opens the panel")
+    cmd("serve", "run the panel in this process", ("--port", {"type": int, "default": int(os.environ.get("HQ_PORT") or 4517)}))
+    return p
+
+
+def status(state):
+    return {"home": str(core.HOME), "config": state["config"], "missing_setup": core.missing_setup(state),
+            "next": flow.next_steps(state), "running": core.running(state),
+            "queue": [{k: q[k] for k in ("id", "kind", "agent", "title", "why", "status", "hot", "note", "warnings")}
+                      for q in state["queue"] if q["status"] in core.OPEN],
+            "ideas": core.new_ideas(state), "open_jobs": [j for j in state["jobs"] if j["status"] == "open"],
+            "posts": state["posts"][-10:], "linkedin": publish.connection(state), "can_publish": publish.connection(state)["status"] == "on"}
+
+
+def run(a):
+    if a.cmd == "panel":
+        import panel
+        core.load()
+        return panel.stop_panel(a.port) if a.stop else panel.open_panel(a.port, a.browser)
+    if a.cmd == "shortcut":
+        import panel
+        core.load()
+        return panel.make_shortcut()
+    if a.cmd == "serve":
+        import panel
+        return panel.serve(a.port)
+    if a.cmd == "publish":
+        core.load()
+        if not a.due and not a.id:
+            raise RuleError(t("diga qual item", "say which item"))
+        return publish.publish_due() if a.due else publish.publish(a.id)
+    if a.cmd == "connect":
+        core.load()
+        return publish.connect()
+    if a.cmd == "import":
+        core.load()
+        return xray.import_export(a.source)
+    if a.cmd in ("status", "next", "context", "report"):
+        state = core.load()
+        if a.cmd == "report":
+            return core.save_report(read_body(a.save)) if a.save else core.report(state, a.days)
+        return {"status": status, "next": flow.next_steps}[a.cmd](state) if a.cmd != "context" else flow.context(state, a.agent)
+    text = read_body(a.body_file) if getattr(a, "body_file", None) else ""
+    with core.transaction() as s:
+        if a.cmd == "config":
+            if not all("=" in x for x in a.pairs):
+                raise RuleError(t("use chave=valor", "use key=value"))
+            return core.set_config(s, dict(x.split("=", 1) for x in a.pairs))
+        if a.cmd == "memory":
+            return core.save_memory(s, a.name, text, a.append, a.partial)
+        if a.cmd == "setup-done":
+            core.mark_setup(s, a.step)
+            return {"missing_setup": core.missing_setup(s)}
+        if a.cmd == "idea":
+            return core.add_idea(s, a.title, a.why, a.source, a.angle, a.pillar, a.url, a.date)
+        if a.cmd == "drop-idea":
+            return core.drop_idea(s, a.id)
+        if a.cmd == "job":
+            return core.add_job(s, a.lang, a.audience, a.tone, a.goal, a.topic, a.idea, a.format, a.notes, a.when)
+        if a.cmd == "person":
+            return core.add_person(s, a.name, a.url, a.role, a.why, a.proof, a.headline, a.topics, a.relevance, a.source_post)
+        if a.cmd == "stage":
+            return core.set_stage(s, a.person, a.stage, a.note)
+        if a.cmd == "network":
+            return core.add_network(s, a.connections, a.followers)
+        if a.cmd == "queue":
+            return core.enqueue(s, a.kind, a.agent, a.title, text, a.why, a.person, a.url, a.job, a.section, a.before, a.hot)
+        if a.cmd == "revise":
+            return core.revise(s, a.id, text)
+        if a.cmd == "decide":
+            return core.decide(s, a.id, a.action, a.note)
+        if a.cmd == "translate":
+            return core.translate(s, a.id, a.lang)
+        if a.cmd == "schedule":
+            return core.schedule(s, a.id, a.at)
+        if a.cmd == "sent":
+            return core.mark_sent(s, a.id, a.url)
+        if a.cmd == "post":
+            return core.update_post(s, a.id, a.answered, url=a.url, impressions=a.impressions, reactions=a.reactions, comments=a.comments)
+        if a.cmd == "xray":
+            try:
+                data = json.loads(text)
+            except ValueError as e:
+                raise RuleError(f"JSON: {e}")
+            return xray.save(s, data)
+
+
+def main():
+    # Windows consoles may not default to UTF-8.
+    for stream in (sys.stdin, sys.stdout, sys.stderr):
+        with contextlib.suppress(AttributeError):
+            stream.reconfigure(encoding="utf-8")
+    try:
+        out = run(parser().parse_args())
+        if out is not None:
+            print(json.dumps(out, ensure_ascii=False, indent=1))
+    except (RuleError, OSError) as e:
+        sys.exit(t("BARRADO: ", "BLOCKED: ") + str(e))
+
+
+if __name__ == "__main__":
+    main()

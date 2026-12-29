@@ -1,0 +1,6 @@
+{
+  "name": "linkedin-hq",
+  "description": "LinkedIn HQ: a connected team of agents for your LinkedIn, in English and Portuguese.",
+  "owner": {"name": "vitorantoniazzi"},
+  "plugins": [{"name": "linkedin-hq", "source": "./", "description": "Seven connected agents that run your LinkedIn, in English or Portuguese."}]
+}

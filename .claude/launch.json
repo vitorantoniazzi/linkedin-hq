@@ -1,0 +1,3 @@
+{"version":"0.0.1","configurations":[
+ {"name":"painel","runtimeExecutable":"python3","runtimeArgs":["scripts/hq.py","serve"],"port":4517}
+]}

@@ -1,0 +1,21 @@
+# Changelog
+
+## 1.1.0
+
+One command installs the plugin and opens the questions. The panel opens after the first answer, comes back after a restart and can be pinned: beside a chat, or as a macOS app.
+
+## 1.0.3
+
+Each interview answer is saved as it arrives and the panel shows it within a second, marked as new. The page reloads itself after a plugin update.
+
+## 1.0.2
+
+The panel shows everything the team knows about you. A refused LinkedIn token leaves its reason on the page, with what to do next, and tokens pasted with line breaks or quotes are accepted.
+
+## 1.0.1
+
+The panel stays open on its own and can live beside a pinned chat (`/linkedin-hq:panel`). Profile analysis from the browser or by hand; reading it from the link was removed, since LinkedIn hides it. Several answers can be ticked in the interviews.
+
+## 1.0.0
+
+First version: seven connected agents, setup interview in Portuguese or English, post interview, idea bank, topic radar, reference search, network building, profile x-ray, decision queue, local panel, optional publishing through LinkedIn's official API. Portuguese by default, English one click away; posts can switch language and keep both versions.

@@ -1,0 +1,34 @@
+{
+  "invites_per_week": 15,
+  "invite_max_chars": 200,
+  "comments_per_day": 5,
+  "template_similarity": 0.75,
+  "min_ideas": 3,
+  "min_references": 5,
+  "radar_every_days": 3,
+  "radar_fresh_days": 21,
+  "people_every_days": 7,
+  "xray_every_days": 30,
+  "banned_phrases": [
+    "espero que esteja bem",
+    "só passando para",
+    "ótimo post",
+    "hope this finds you well",
+    "just following up",
+    "great post",
+    "pick your brain"
+  ],
+  "invite_banned": [
+    "agendar uma call",
+    "marcar uma call",
+    "15 minutos",
+    "nossa solução",
+    "nossos serviços",
+    "apresentar a minha empresa",
+    "book a call",
+    "15 minutes",
+    "our solution",
+    "our services",
+    "demo"
+  ]
+}
