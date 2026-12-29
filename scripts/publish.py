@@ -96,7 +96,8 @@ def check(new):
         if e.code == 401:
             raise RuleError(t("o LinkedIn não aceitou o token: ele veio incompleto, foi revogado ou venceu. Gere outro e copie com o botão Copy token", "LinkedIn refused the token: it is incomplete, revoked or expired. Generate another and use the Copy token button"))
         if e.code == 403:
-            raise RuleError(t("faltam os escopos openid e profile. Adicione ao app o produto Sign In with LinkedIn using OpenID Connect e gere outro token com os três escopos marcados", "the openid and profile scopes are missing. Add the product Sign In with LinkedIn using OpenID Connect to the app and generate another token with the three scopes ticked"))
+            raise RuleError(t("o token não tem todos os escopos necessários. Em Permissions, precisam aparecer openid, profile e w_member_social; o que mais costuma faltar é openid. Gere outro com os três marcados",
+                              "the token does not have every scope it needs. Under Permissions, openid, profile and w_member_social must all appear; openid is the one most often missing. Generate another with the three ticked"))
         raise RuleError(t(f"o LinkedIn respondeu com erro {e.code}; tente mais tarde", f"LinkedIn answered with error {e.code}; try later"))
     except (OSError, ValueError):
         raise RuleError(t("não consegui falar com o LinkedIn; confira a internet", "could not reach LinkedIn; check your connection"))

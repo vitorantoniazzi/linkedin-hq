@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.8
+
+The analysis card says when the profile was last analysed, and its score. The token steps list the three required scopes and ask to check them before copying.
+
 ## 1.1.7
 
 A single install command for everyone. Its last part, `hq.py start`, begins the questions, in a terminal or inside Claude.
