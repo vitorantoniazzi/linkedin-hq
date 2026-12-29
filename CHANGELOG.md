@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.2
+
+Applying a profile text follows a fixed order: keep the old text, clear, check it is empty, put the new one, compare, save and read again.
+
 ## 1.4.1
 
 The top of the panel is now called "LinkedIn Boost".

@@ -386,6 +386,11 @@ class Connection(Base):
         self.assertEqual(core.find(self.s, "queue", about)["status"], "sent"); self.assertEqual(core.applied(self.s, about)["found_before"], "Old text")
         self.blocked("already applied", core.to_apply, self.s, [about])
 
+    def test_apply_keeps_the_old_text_before_clearing(self):
+        text = (core.ROOT / "skills" / "xray" / "SKILL.md").read_text("utf-8")
+        at = [text.index(x) for x in ("**(a) keep**", "**(b) clear**", "**(c) check**", "**(d) put**", "**(e) compare**", "**(f) save**")]
+        self.assertEqual(at, sorted(at)); self.assertIn("--found-file", text[at[0]:at[1]]); self.assertIn("HQ applied", text[at[5]:])
+
     def test_token_without_a_scope_names_all_three(self):
         self.blocked("openid, profile and w_member_social", self.link, side_effect=urllib.error.HTTPError("u", 403, "no", {}, None))
 
