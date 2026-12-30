@@ -475,7 +475,18 @@ def enqueue(state, kind, agent, title, body, why, person="", url="", job="", sec
     return item
 
 
-def revise(state, id_, body, options=()):
+def explain(state, id_, why):
+    """Correct only the reason shown on a card. The text and the decision stay as they are."""
+    item = find(state, "queue", id_)
+    if item["status"] not in OPEN:
+        raise RuleError(t(f"{id_} já foi decidido", f"{id_} is already decided"))
+    if not why.strip():
+        raise RuleError(t("diga o motivo", "say the reason"))
+    item["why"] = why.strip()
+    return item
+
+
+def revise(state, id_, body, options=(), why=""):
     item = find(state, "queue", id_)
     if item["status"] != "changes":
         raise RuleError(t("só dá para revisar item com ajuste pedido", "only an item with changes requested can be revised"))
@@ -484,7 +495,7 @@ def revise(state, id_, body, options=()):
     others = other_versions(state, {**item, "body": body}, options)
     if not item.pop("translating", False):
         item["versions"] = {}  # the other language no longer matches this text
-    item.update(body=body, original=body, status="pending", options=others,
+    item.update(body=body, original=body, status="pending", options=others, why=why.strip() or item["why"],
                 warnings=warnings_for(item["kind"], body, all_sources(state, item["job"], item["person"]) + item["before"], item.get("section", "")))
     return item
 

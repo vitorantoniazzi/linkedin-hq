@@ -60,7 +60,8 @@ def parser():
     cmd("network", "record the size of the network", ("--connections", {"type": int}), ("--followers", {"type": int}))
     cmd("queue", "send a draft to the decision queue", ("kind", {"choices": core.KINDS}), ("--agent", {"required": True, "choices": core.AGENTS}),
         ("--title", req), ("--why", req), body, ("--person", opt), ("--url", opt), ("--job", opt), ("--section", opt), ("--before", opt), ("--hot", flag), alt)
-    cmd("revise", "resend an item after changes were requested", "id", body, alt)
+    cmd("revise", "resend an item after changes were requested", "id", body, alt, ("--why", {"default": "", "help": "the reason shown on the card, when the new text changes it"}))
+    cmd("explain", "correct only the reason shown on a card, not its text", "id", ("--why", req))
     cmd("decide", "record a decision the user gave in chat", "id", ("action", {"choices": ("approve", "changes", "reject")}), ("--note", opt),
         ("--option", {"type": int, "help": "which text they chose: 1 is the recommended one"}))
     cmd("schedule", "schedule an approved post", "id", ("--at", req))
@@ -210,7 +211,9 @@ def run(a):
         if a.cmd == "queue":
             return core.enqueue(s, a.kind, a.agent, a.title, text, a.why, a.person, a.url, a.job, a.section, a.before, a.hot, a.option)
         if a.cmd == "revise":
-            return core.revise(s, a.id, text, a.option)
+            return core.revise(s, a.id, text, a.option, a.why)
+        if a.cmd == "explain":
+            return core.explain(s, a.id, a.why)
         if a.cmd == "decide":
             return core.decide(s, a.id, a.action, a.note, option=a.option)
         if a.cmd == "translate":

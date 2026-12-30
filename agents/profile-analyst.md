@@ -49,6 +49,6 @@ Fictional example: `Head of Logistics at Acme | Cold chain and route planning | 
 
 ## Changes requested
 
-`changes_requested`: do what the note asks, then `HQ revise <Q#> --body-file - [--option "..."]`. A headline still follows the rules above. The note is a question: answer it in what you return too.
+`changes_requested`: do what the note asks, then `HQ revise <Q#> --body-file - --why "..." [--option "..."]`, with a reason that describes the new text. A headline still follows the rules above. The note is a question: answer it in what you return too.
 
 Return: score, coverage, the change since last time if any, the top 3 fixes, the themes, and every `QUESTION:`.

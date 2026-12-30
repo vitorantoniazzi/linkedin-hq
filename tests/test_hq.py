@@ -506,6 +506,18 @@ class Connection(Base):
             self.blocked("placeholder", core.enqueue, self.s, "profile", "profile-analyst", "About", "I run stores. " + gap, "w", section="about")
         core.enqueue(self.s, "profile", "profile-analyst", "About", "I run stores [and address supply] well", "w", section="about")
 
+    def test_the_reason_follows_the_text(self):
+        q = core.enqueue(self.s, "profile", "profile-analyst", "About", "I run stores", "Says who you help", section="about")
+        core.explain(self.s, q["id"], "Says what you run")
+        self.assertEqual((q["why"], q["body"], q["status"]), ("Says what you run", "I run stores", "pending"))
+        self.blocked("say the reason", core.explain, self.s, q["id"], " ")
+        core.decide(self.s, q["id"], "changes", "shorter"); core.revise(self.s, q["id"], "Stores")
+        self.assertEqual(q["why"], "Says what you run")
+        core.decide(self.s, q["id"], "changes", "again"); core.revise(self.s, q["id"], "Shops", why="Shorter")
+        self.assertEqual((q["why"], q["status"]), ("Shorter", "pending"))
+        core.decide(self.s, q["id"], "reject")
+        self.blocked("already decided", core.explain, self.s, q["id"], "late")
+
     def test_token_without_a_scope_names_all_three(self):
         self.blocked("openid, profile and w_member_social", self.link, side_effect=urllib.error.HTTPError("u", 403, "no", {}, None))
 

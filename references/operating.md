@@ -13,6 +13,7 @@ Shared by every skill and agent of LinkedIn HQ.
 - Text goes through stdin so quotes survive:
   `HQ queue post --job J1 ... --body-file - <<'END'` … `END`
 - `BLOCKED:` / `BARRADO:` means a rule stopped you. Fix the cause. Never look for a way around it. Two blocks for the same reason: stop and report.
+- `revise` changes the text; the card keeps its old reason unless you add `--why`. Add it whenever the reason no longer describes the new text. `HQ explain <Q#> --why "..."` corrects only the reason of an open item.
 - `warnings` in an answer are for you: fix the ones that are right and use `revise` only if the item is in `changes`; otherwise mention what is left.
 
 ## Language

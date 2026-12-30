@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.2
+
+The reason on a card follows its text: `revise` takes `--why`, and `explain` corrects only the reason.
+
 ## 1.5.1
 
 Shorter profile headlines: up to 120 characters and 3 blocks (role, specialty, one proof), with a warning above that. Each comes with 2 or 3 options to pick from in the panel or in the chat. Texts with gaps such as "[fill in: ...]" are refused.
