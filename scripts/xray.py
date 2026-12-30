@@ -132,7 +132,7 @@ def save(state, data):
     if mine:
         for r in record["rewrites"]:
             made["queue"].append(core.enqueue(state, "profile", "profile-analyst", r["title"], r["after"], r["why"],
-                                              url=url, section=r.get("section", ""), before=r.get("before", ""))["id"])
+                                              url=url, section=r.get("section", ""), before=r.get("before", ""), options=r.get("options", []))["id"])
         for p in record["pillars"]:
             for idea in p.get("ideas", []):
                 try:

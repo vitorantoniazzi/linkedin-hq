@@ -29,7 +29,7 @@ Save the profile text with `HQ memory profile --append --body-file -` and the ad
 
 The full version is in the panel, under X-ray. The score is this plugin's own rubric, not LinkedIn's, and it does not predict search position.
 
-**6. Act.** Offer: review the rewrites now (they are in the queue), write the first post of a theme, or ask to repeat it in 30 days. Approved rewrites reach LinkedIn in one of two ways, and they choose: **in the browser**, below, or **by themselves**, copying from the panel; then `HQ sent <Q#>`.
+**6. Act.** Offer: review the rewrites now (they are in the queue; a headline comes with 2 or 3 options: show them all, say which is recommended, and record the choice with `HQ decide <Q#> approve --option N`), write the first post of a theme, or ask to repeat it in 30 days. Approved rewrites reach LinkedIn in one of two ways, and they choose: **in the browser**, below, or **by themselves**, copying from the panel; then `HQ sent <Q#>`.
 
 ## Apply (`apply Q1 Q2`)
 

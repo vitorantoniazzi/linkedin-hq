@@ -102,6 +102,7 @@ td button{padding:4px 11px;min-height:34px;font-size:14px}
 .idea .open{border:0;background:none;padding:0;min-height:0;font:inherit;font-weight:700;text-align:left;color:inherit;white-space:normal}.idea .open:hover{text-decoration:underline}
 .because{font-size:14px;color:var(--deep)}.tag{display:inline-block;margin-left:8px;background:var(--warm);border-radius:99px;padding:2px 10px;font-size:12.5px}
 .prev{background:#fbf5ef;border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:11px}.prev h4{margin:0;font-size:14px;color:var(--soft)}.prev blockquote{margin:0;padding-left:14px;border-left:4px solid var(--deep);font-size:19px;line-height:1.45}.prev ul{margin:0;padding-left:20px}.prev li{margin:4px 0}.prev .ask{margin:0}
+.picks{display:grid;gap:8px;margin:12px 0}.pick{display:grid;gap:3px;text-align:left;font-weight:400;padding:11px 15px;height:auto}.pick b{font-size:13px}.pick small{color:var(--soft)}.pick[aria-pressed=true]{border-color:var(--deep);box-shadow:inset 0 0 0 1px var(--deep)}
 .chipb{border-radius:99px;font-size:14px;padding:5px 14px;min-height:36px}.why2{border-top:1px solid var(--line);padding-top:12px}.why2 .row{margin-top:8px}
 .edit{display:grid;gap:12px}.edit label{display:grid;gap:5px;font-size:14px;font-weight:600}.edit textarea{min-height:0;margin:0}
 .tools{margin-bottom:14px}.tools [aria-expanded=true]{background:var(--warm)}#ideas>.link,.keptbox{margin-bottom:14px}.keptbox{padding-bottom:14px;border-bottom:1px dashed var(--line)}
@@ -345,7 +346,10 @@ function card(q){
   const who=S.people.find(p=>p.id===q.person),ta=el("textarea",{"aria-label":q.title,readonly:q.status!=="pending"});
   ta.value=drafts.get(q.id)??q.body;
   const count=el("span",{class:"count"}),size=()=>count.textContent=T(`${ta.value.length} caracteres`,`${ta.value.length} characters`);size();
-  ta.oninput=()=>{drafts.set(q.id,ta.value);size()};
+  ta.oninput=()=>{drafts.set(q.id,ta.value);size();mark()};
+  const texts=q.status==="pending"&&q.options?.length?[{body:q.body,warnings:q.warnings||[]},...q.options]:[],warn=el("p",{class:"warn",style:"margin:0 0 12px"});
+  const mark=()=>{const now=texts.find(o=>o.body===ta.value),w=texts.length?now?.warnings||[]:q.warnings||[];warn.hidden=!w.length;warn.textContent=T("Confira: ","Check: ")+w.join("; ");picks.forEach((b,i)=>b.setAttribute("aria-pressed",texts[i]===now))};
+  const picks=texts.map((o,i)=>el("button",{class:"pick",onclick:()=>{ta.value=o.body;drafts.set(q.id,o.body);size();mark()}},el("b",{},i?T(`Opção ${i+1}`,`Option ${i+1}`):T("Recomendada","Recommended")),el("span",{},o.body),el("small",{},T(`${o.body.length} caracteres`,`${o.body.length} characters`))));mark();
   const note=el("input",{placeholder:T("O que mudar? Ex.: mais curto, sem pergunta no fim","What should change? E.g. shorter, no closing question"),"aria-label":T("O que mudar","What to change")});
   const ask=el("form",{class:"ask",hidden:true,onsubmit:e=>{e.preventDefault();act("/api/decide",{id:q.id,action:"changes",note:note.value},T("Ajuste pedido. Clique em Refazer agora, ou deixe para a rotina da manhã.","Changes requested. Click Redo it now, or leave it for the morning run."))}},note,el("button",{},T("Enviar","Send")));
   const at=el("input",{type:"datetime-local","aria-label":T("Quando publicar","When to publish")});
@@ -369,8 +373,7 @@ function card(q){
     :[claude(q.kind==="post"?`/linkedin-hq:post ${q.id}`:"/linkedin-hq:startwork",T("Refazer agora","Redo it now")),reject];
   return el("article",{class:"item"+(q.hot?" hot":"")},
     el("div",{class:"meta"},q.hot&&el("span",{class:"flag"},T("Importante","Important")),el("span",{},KIND()[q.kind]),el("span",{},NAMES[q.agent]),el("span",{},q.id),STATUS()[q.status]&&el("span",{},STATUS()[q.status]+(q.scheduled_for?`: ${time(q.scheduled_for)}`:""))),
-    el("h3",{},q.title),el("p",{class:"why"},q.why),q.before&&el("p",{class:"before"},T("Hoje: ","Today: "),q.before),q.note&&(q.status==="pending"?el("p",{class:"why"},el("b",{},T("Refeito a seu pedido: ","Redone as you asked: ")),q.note):el("p",{class:"warn"},q.note)),ta,
-    q.warnings?.length>0&&el("p",{class:"warn",style:"margin:0 0 12px"},T("Confira: ","Check: ")+q.warnings.join("; ")),
+    el("h3",{},q.title),el("p",{class:"why"},q.why),q.before&&el("p",{class:"before"},T("Hoje: ","Today: "),q.before),q.note&&(q.status==="pending"?el("p",{class:"why"},el("b",{},T("Refeito a seu pedido: ","Redone as you asked: ")),q.note):el("p",{class:"warn"},q.note)),picks.length>0&&el("div",{class:"picks"},...picks),ta,warn,
     el("div",{class:"row"},...acts,q.url?link(q.url,["profile","invite"].includes(q.kind)?T("Abrir perfil","Open profile"):q.kind==="comment"?T("Abrir post","Open post"):T("Abrir conversa","Open conversation")):who&&link(who.url,T("Abrir perfil","Open profile")),count),
     q.status==="pending"&&ask,ready&&isPost&&plan,ready&&isPost&&el("div",{class:"ask"},url))}
 const byBrowser=q=>q.kind==="profile"&&q.status==="approved"&&S.apply.includes(q.section);

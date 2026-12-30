@@ -7,7 +7,7 @@
     "proof": {"pt": "Prova", "en": "Proof"}
   },
   "items": {
-    "headline_keywords": {"area": "search", "points": 8, "pt": "Palavras-chave no título", "en": "Headline keywords", "full": "The terms the audience would type appear naturally in the first half of the headline."},
+    "headline_keywords": {"area": "search", "points": 8, "pt": "Título: busca e autoridade", "en": "Headline: search and authority", "full": "Short (about 120 characters), opens with the real role, uses the terms the audience would type in its first half, and carries one proof that can be checked. A long promise, a list of synonyms or self-praise costs points."},
     "body_keywords": {"area": "search", "points": 7, "pt": "Palavras-chave no Sobre e nos cargos", "en": "Keywords in About and roles", "full": "The same 5 to 8 terms recur in About, role titles and descriptions, without stuffing."},
     "skills": {"area": "search", "points": 6, "pt": "Competências", "en": "Skills", "full": "Top skills match the topic the person wants to be known for; unrelated ones do not lead."},
     "url_location": {"area": "search", "points": 4, "pt": "Endereço do perfil, localização e setor", "en": "URL, location and industry", "full": "Clean custom URL, location and industry filled in and correct for the market targeted."},

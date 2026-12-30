@@ -67,7 +67,9 @@ def build(s):
                               {"name": t("Dados com dono", "Data with an owner"), "why": t("Pergunta que sempre volta nos seus comentários", "A question that keeps coming back in your comments"),
                                "ideas": [t("Três definições de venda na mesma empresa", "Three definitions of a sale in one company")]}],
                   "rewrites": [{"section": "headline", "title": t("Título do perfil", "Headline"), "before": t("Gerente de Produto", "Product Manager"),
-                                "after": t("Adoção de IA que passa do piloto | Produto e dados para bancos e varejo", "AI adoption that survives the pilot | Product and data for banks and retail"),
+                                "after": t("Gerente de Produto na Acme | Adoção de IA e governança de dados | 12 lojas em produção", "Product Manager at Acme | AI adoption and data governance | 12 stores live"),
+                                "options": [t("Gerente de Produto | IA que passa do piloto em bancos e varejo", "Product Manager | AI that survives the pilot in banks and retail"),
+                                            t("Gerente de Produto na Acme | Dados e IA para varejo", "Product Manager at Acme | Data and AI for retail")],
                                 "why": t("Hoje quem busca o seu tema não encontra você", "People searching for your topic cannot find you today")}],
                   "plan30": [t("Semana 1: título, capa e Sobre", "Week 1: headline, banner and About"), t("Semanas 2 a 4: dois posts por semana nos temas", "Weeks 2 to 4: two posts a week on the themes")]})
 

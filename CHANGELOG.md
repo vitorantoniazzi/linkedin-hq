@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.1
+
+Shorter profile headlines: up to 120 characters and 3 blocks (role, specialty, one proof), with a warning above that. Each comes with 2 or 3 options to pick from in the panel or in the chat. Texts with gaps such as "[fill in: ...]" are refused.
+
 ## 1.5.0
 
 Ideas you can work on: edit, keep for later, discard with a reason, and ask for a preview, with changes, before any post is written. Their order follows what you choose, says why, and can be overruled. The radar starts with the sites you follow, joins repeated news and marks what was read second-hand.

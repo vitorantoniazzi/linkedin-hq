@@ -35,6 +35,7 @@ def parser():
 
     req, opt, flag = {"required": True}, {"default": ""}, {"action": "store_true"}
     body = ("--body-file", {"required": True, "help": "file, or - for stdin"})
+    alt = ("--option", {"action": "append", "default": [], "help": "an alternative to the recommended text; up to 2"})
     cmd("status", "setup, open items and next steps")
     cmd("next", "ordered list of who should work now")
     cmd("context", "everything one agent needs from the others", ("agent", {"choices": core.AGENTS}))
@@ -58,9 +59,10 @@ def parser():
     cmd("stage", "move a person", "person", ("stage", {"choices": core.STAGES}), ("--note", opt))
     cmd("network", "record the size of the network", ("--connections", {"type": int}), ("--followers", {"type": int}))
     cmd("queue", "send a draft to the decision queue", ("kind", {"choices": core.KINDS}), ("--agent", {"required": True, "choices": core.AGENTS}),
-        ("--title", req), ("--why", req), body, ("--person", opt), ("--url", opt), ("--job", opt), ("--section", opt), ("--before", opt), ("--hot", flag))
-    cmd("revise", "resend an item after changes were requested", "id", body)
-    cmd("decide", "record a decision the user gave in chat", "id", ("action", {"choices": ("approve", "changes", "reject")}), ("--note", opt))
+        ("--title", req), ("--why", req), body, ("--person", opt), ("--url", opt), ("--job", opt), ("--section", opt), ("--before", opt), ("--hot", flag), alt)
+    cmd("revise", "resend an item after changes were requested", "id", body, alt)
+    cmd("decide", "record a decision the user gave in chat", "id", ("action", {"choices": ("approve", "changes", "reject")}), ("--note", opt),
+        ("--option", {"type": int, "help": "which text they chose: 1 is the recommended one"}))
     cmd("schedule", "schedule an approved post", "id", ("--at", req))
     cmd("sent", "record that the user published or sent it", "id", ("--url", opt))
     cmd("apply", "approved profile rewrites, checked, ready to type in the browser", ("ids", {"nargs": "+"}), ("--found-file", {"help": "keep the text that is on LinkedIn now (one id); - for stdin"}))
@@ -206,11 +208,11 @@ def run(a):
         if a.cmd == "network":
             return core.add_network(s, a.connections, a.followers)
         if a.cmd == "queue":
-            return core.enqueue(s, a.kind, a.agent, a.title, text, a.why, a.person, a.url, a.job, a.section, a.before, a.hot)
+            return core.enqueue(s, a.kind, a.agent, a.title, text, a.why, a.person, a.url, a.job, a.section, a.before, a.hot, a.option)
         if a.cmd == "revise":
-            return core.revise(s, a.id, text)
+            return core.revise(s, a.id, text, a.option)
         if a.cmd == "decide":
-            return core.decide(s, a.id, a.action, a.note)
+            return core.decide(s, a.id, a.action, a.note, option=a.option)
         if a.cmd == "translate":
             return core.translate(s, a.id, a.lang)
         if a.cmd == "schedule":

@@ -484,6 +484,28 @@ class Connection(Base):
         core.revise(s, q, "Bakeries"); self.assertEqual(mine(), [[q]])
         core.decide(s, q, "approve"); self.assertEqual(mine(), [])
 
+    def test_headline_is_short_and_comes_with_options(self):
+        put = lambda text, options=(): core.enqueue(self.s, "profile", "profile-analyst", "Headline", text, "w", section="headline", options=options)
+        good = "Head of Logistics at Acme | Cold chain and route planning"
+        q = put(good, ["Head of Logistics | Route planning", good, "Logistics | I help stores | starting from data | " + "x" * 90])
+        self.assertEqual((q["warnings"], len(q["options"])), ([], 2))
+        self.assertEqual(len(q["options"][1]["warnings"]), 3)  # long, too many blocks, worn phrases
+        self.blocked("limit is 220", put, "Head", ["x" * 221])
+        self.blocked("3 options at most", put, "Head", ["a", "b", "c"])
+        self.blocked("has 3 options", core.decide, self.s, q["id"], "approve", option=4)
+        self.blocked("has 3 options", core.decide, self.s, q["id"], "reject", option=2)
+        done = core.decide(self.s, q["id"], "approve", option=2)
+        self.assertEqual((done["body"], done["original"], done["status"]), ("Head of Logistics | Route planning",) * 2 + ("approved",))
+        about = core.enqueue(self.s, "profile", "profile-analyst", "About", "I help stores. " * 20, "w", section="about")
+        self.assertEqual(about["warnings"], [])
+        core.decide(self.s, about["id"], "changes", "shorter")
+        self.assertEqual(core.revise(self.s, about["id"], "Stores", ["Shops"])["options"][0]["body"], "Shops")
+
+    def test_gaps_to_fill_in_never_reach_the_queue(self):
+        for gap in ("[PREENCHER: um resultado com número]", "[FILL IN: who you want to hear from]", "[a completar]", "[TODO]"):
+            self.blocked("placeholder", core.enqueue, self.s, "profile", "profile-analyst", "About", "I run stores. " + gap, "w", section="about")
+        core.enqueue(self.s, "profile", "profile-analyst", "About", "I run stores [and address supply] well", "w", section="about")
+
     def test_token_without_a_scope_names_all_three(self):
         self.blocked("openid, profile and w_member_social", self.link, side_effect=urllib.error.HTTPError("u", 403, "no", {}, None))
 

@@ -333,7 +333,7 @@ def similar(a, b):
     return difflib.SequenceMatcher(None, a, b, autojunk=False).ratio()
 
 
-def warnings_for(kind, body, sources=""):
+def warnings_for(kind, body, sources="", section=""):
     """Things worth a look but not worth blocking. Shown to the agent and in the panel."""
     out, low = [], body.lower()
     found = [p for p in STOCK["pt"] + STOCK["en"] if p in low]
@@ -348,6 +348,18 @@ def warnings_for(kind, body, sources=""):
             out.append(t("mais de 3 hashtags", "more than 3 hashtags"))
         if len(body.split("\n", 1)[0]) > 200:
             out.append(t("a primeira linha passa do 'ver mais'", "the first line runs past 'see more'"))
+    if section == "headline":
+        cfg = rules()
+        if len(body) > cfg["headline_target"]:
+            out.append(t(f"título longo: {len(body)} caracteres; o alvo é até {cfg['headline_target']}",
+                         f"long headline: {len(body)} characters; aim for {cfg['headline_target']} at most"))
+        blocks = len([b for b in re.split(r"\s*[|•·]\s*", body) if b])
+        if blocks > cfg["headline_blocks"]:
+            out.append(t(f"título com {blocks} blocos; o ideal é até {cfg['headline_blocks']}",
+                         f"headline with {blocks} blocks; aim for {cfg['headline_blocks']} at most"))
+        worn = [m.group(0) for p in cfg["headline_avoid"] if (m := re.search(r"(?<!\w)" + p + r"(?!\w)", low))]
+        if worn:
+            out.append(t("isto cabe melhor no Sobre: ", "this fits better in About: ") + ", ".join(worn))
     known = set(re.findall(r"\d+(?:[.,]\d+)*", sources))
     loose = [n for n in dict.fromkeys(re.findall(r"\d+(?:[.,]\d+)*", body)) if n not in known and len(n) > 1]
     if loose:
@@ -377,7 +389,7 @@ def check_body(state, item, body, reviewing=False):
     for phrase in cfg["banned_phrases"]:
         if phrase.lower() in low:
             raise RuleError(t(f"frase proibida nas suas regras: {phrase!r}", f"phrase banned by the rulebook: {phrase!r}"))
-    if re.search(r"\{\{?\w+\}?\}|\[(nome|name|empresa|company|cargo|title|my take|x|n)\]", body, re.I):
+    if re.search(r"\{\{?\w+\}?\}|\[(nome|name|empresa|company|cargo|title|my take|x|n|(?:a |to )?(?:preencher|completar|inserir|fill[ -]?in|insert|add|todo|tbd)\b[^\]]*)\]", body, re.I):
         raise RuleError(t("sobrou um espaço de modelo sem preencher", "an unfilled template placeholder is left"))
     limit = {"post": 3000, "comment": 1250, "invite": cfg["invite_max_chars"], "reply": 1250, "profile": {"headline": 220, "about": 2600}.get(item.get("section"), 2000)}[kind]
     if len(body) > limit:
@@ -413,7 +425,21 @@ def check_outreach(state, item, body, cfg):
 
 # ---------- decision queue ----------
 
-def enqueue(state, kind, agent, title, body, why, person="", url="", job="", section="", before="", hot=False):
+def other_versions(state, item, options):
+    """Up to two alternatives to the recommended text, held to the same rules, for the person to choose from."""
+    out, seen = [], {item["body"]}
+    for text in (str(o).strip() for o in options or []):
+        if text in seen:
+            continue
+        seen.add(text)
+        check_body(state, item, text)
+        out.append({"body": text, "warnings": warnings_for(item["kind"], text, all_sources(state, item["job"], item["person"]) + item["before"], item["section"])})
+    if len(out) > 2:
+        raise RuleError(t("no máximo 3 opções: a recomendada e mais duas", "3 options at most: the recommended one and two more"))
+    return out
+
+
+def enqueue(state, kind, agent, title, body, why, person="", url="", job="", section="", before="", hot=False, options=()):
     if kind not in KINDS or agent not in AGENTS:
         raise RuleError(t("tipo ou agente desconhecido", "unknown kind or agent"))
     if not why.strip():
@@ -440,7 +466,8 @@ def enqueue(state, kind, agent, title, body, why, person="", url="", job="", sec
     if kind == "comment" and sum(q["kind"] == "comment" and q["status"] != "rejected" and days_since(q["created"]) == 0
                                  for q in state["queue"]) >= rules()["comments_per_day"]:
         raise RuleError(t("limite diário de comentários atingido", "daily comment limit reached"))
-    item["warnings"] = warnings_for(kind, body, all_sources(state, job, person) + before)
+    item["warnings"] = warnings_for(kind, body, all_sources(state, job, person) + before, section)
+    item["options"] = other_versions(state, item, options)
     item = {"id": next_id(state, "Q"), **item}
     if job:
         find(state, "jobs", job)["status"] = "drafted"
@@ -448,28 +475,38 @@ def enqueue(state, kind, agent, title, body, why, person="", url="", job="", sec
     return item
 
 
-def revise(state, id_, body):
+def revise(state, id_, body, options=()):
     item = find(state, "queue", id_)
     if item["status"] != "changes":
         raise RuleError(t("só dá para revisar item com ajuste pedido", "only an item with changes requested can be revised"))
     body = body.strip()
     check_body(state, item, body)
+    others = other_versions(state, {**item, "body": body}, options)
     if not item.pop("translating", False):
         item["versions"] = {}  # the other language no longer matches this text
-    item.update(body=body, original=body, status="pending",
-                warnings=warnings_for(item["kind"], body, all_sources(state, item["job"], item["person"]) + item["before"]))
+    item.update(body=body, original=body, status="pending", options=others,
+                warnings=warnings_for(item["kind"], body, all_sources(state, item["job"], item["person"]) + item["before"], item.get("section", "")))
     return item
 
 
-def decide(state, id_, action, note="", body=None):
+def decide(state, id_, action, note="", body=None, option=None):
+    """`option`: 1 is the recommended text, 2 and 3 the alternatives."""
     item = find(state, "queue", id_)
+    if option is not None:
+        texts = [item["body"], *(o["body"] for o in item.get("options") or [])]
+        if action != "approve" or not 1 <= option <= len(texts):
+            raise RuleError(t(f"{id_} tem {len(texts)} opções, para aprovar", f"{id_} has {len(texts)} options, to approve"))
+        body = texts[option - 1]
     if item["status"] not in OPEN:
         raise RuleError(t(f"{id_} já foi decidido", f"{id_} is already decided"))
     if action == "approve":
         if body is not None and body.strip() != item["body"]:
             check_body(state, item, body, reviewing=True)
             item["body"], item["versions"] = body.strip(), {}
-            item["warnings"] = []
+            chosen = next((o for o in item.get("options") or [] if o["body"] == item["body"]), None)
+            item["warnings"] = chosen["warnings"] if chosen else []
+            if chosen:
+                item["original"] = item["body"]  # picking an option is not an edit to learn from
         item["status"] = "approved"
     elif action == "changes":
         if not note.strip():
