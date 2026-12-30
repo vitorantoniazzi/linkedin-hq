@@ -487,9 +487,10 @@ class Connection(Base):
     def test_headline_is_short_and_comes_with_options(self):
         put = lambda text, options=(): core.enqueue(self.s, "profile", "profile-analyst", "Headline", text, "w", section="headline", options=options)
         good = "Head of Logistics at Acme | Cold chain and route planning"
-        q = put(good, ["Head of Logistics | Route planning", good, "Logistics | I help stores | starting from data | " + "x" * 90])
+        q = put(good, ["Head of Logistics | Route planning", good, "Logistics | I help stores | starting from data | " + "x" * 110])
         self.assertEqual((q["warnings"], len(q["options"])), ([], 2))
-        self.assertEqual(len(q["options"][1]["warnings"]), 3)  # long, too many blocks, worn phrases
+        self.assertEqual(len(q["options"][1]["warnings"]), 2)  # long, worn phrases
+        self.assertEqual([len(put("A | B | C | D | " + "x" * n)["warnings"]) for n in (124, 125)], [0, 1])  # 140 is fine, 141 is not
         self.blocked("limit is 220", put, "Head", ["x" * 221])
         self.blocked("3 options at most", put, "Head", ["a", "b", "c"])
         self.blocked("has 3 options", core.decide, self.s, q["id"], "approve", option=4)
@@ -517,6 +518,17 @@ class Connection(Base):
         self.assertEqual((q["why"], q["status"]), ("Shorter", "pending"))
         core.decide(self.s, q["id"], "reject")
         self.blocked("already decided", core.explain, self.s, q["id"], "late")
+
+    def test_a_change_asked_in_the_chat_needs_a_new_approval(self):
+        q = core.enqueue(self.s, "profile", "profile-analyst", "About", "I run stores", "w", section="about")
+        self.blocked("--note", core.revise, self.s, q["id"], "Stores")
+        core.decide(self.s, q["id"], "approve")
+        core.revise(self.s, q["id"], "Stores", note="shorter")
+        self.assertEqual((q["body"], q["status"], q["note"]), ("Stores", "pending", "shorter"))
+        self.blocked("the chat changed this text", core.decide, self.s, q["id"], "approve", body="I run stores", seen="I run stores")
+        self.assertEqual((q["body"], q["status"]), ("Stores", "pending"))
+        core.decide(self.s, q["id"], "approve", body="Shops", seen="Stores"); self.assertEqual(q["body"], "Shops")
+        core.mark_sent(self.s, q["id"], ""); self.blocked("--note", core.revise, self.s, q["id"], "x", note="n")
 
     def test_token_without_a_scope_names_all_three(self):
         self.blocked("openid, profile and w_member_social", self.link, side_effect=urllib.error.HTTPError("u", 403, "no", {}, None))

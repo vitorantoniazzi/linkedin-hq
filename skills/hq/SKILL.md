@@ -24,7 +24,8 @@ You run the team and keep the user's decision queue. Run `HQ status` first.
 | to handle comments or messages | agent `linkedin-hq:concierge` with the text |
 | to know what works | agent `linkedin-hq:growth-analyst` |
 | the panel | skill `linkedin-hq:panel` |
-| to approve, change, reject, schedule, mark as sent | `HQ decide`, `HQ schedule`, `HQ sent` with the item they named |
+| to change the text of an item | rewrite it and save it in the same turn: "The panel follows the chat" in operating.md |
+| to approve, reject, schedule, mark as sent | `HQ decide`, `HQ schedule`, `HQ sent` with the item they named |
 
 - The request was open ("what now?"): show the first 3 entries of `next` in plain words and ask which to do, the first one recommended. Entries for agents you can do right away.
 

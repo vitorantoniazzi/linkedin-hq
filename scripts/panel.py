@@ -125,7 +125,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(200, publish.disconnect())
             with core.transaction() as state:
                 if self.path == "/api/decide":
-                    out = core.decide(state, data["id"], data["action"], data.get("note", ""), data.get("body"))
+                    out = core.decide(state, data["id"], data["action"], data.get("note", ""), data.get("body"), seen=data.get("seen"))
                 elif self.path == "/api/sent":
                     out = core.mark_sent(state, data["id"], data.get("url", ""))
                 elif self.path == "/api/schedule":

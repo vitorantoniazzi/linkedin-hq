@@ -14,7 +14,24 @@ Shared by every skill and agent of LinkedIn HQ.
   `HQ queue post --job J1 ... --body-file - <<'END'` … `END`
 - `BLOCKED:` / `BARRADO:` means a rule stopped you. Fix the cause. Never look for a way around it. Two blocks for the same reason: stop and report.
 - `revise` changes the text; the card keeps its old reason unless you add `--why`. Add it whenever the reason no longer describes the new text. `HQ explain <Q#> --why "..."` corrects only the reason of an open item.
-- `warnings` in an answer are for you: fix the ones that are right and use `revise` only if the item is in `changes`; otherwise mention what is left.
+- `warnings` in an answer are for you: fix the ones that are right before showing the text; mention what is left.
+
+## The panel follows the chat
+
+The panel is open beside the conversation. Whatever changes here is saved there **in the same turn, before you show it as ready**, without being asked. The text in the chat and the text in the panel are always the same.
+
+| In the chat | Save at once |
+|---|---|
+| a new text: headline, About, post, invitation, comment, reply | `HQ queue`, or the job for a post |
+| a change to an item in the queue, asked in their words | rewrite it and `HQ revise <Q#> --note "<what they asked>" --why "<reason, for the new text>" --body-file -`, with no further question. It works on pending, approved and scheduled items, and always comes back pending. Say so if it was approved |
+| an idea, or a change to one; a preview | `HQ idea`, `HQ edit-idea`, `HQ preview` |
+| a lasting fact, preference, story or correction about them | `HQ memory`, `HQ config` or `HQ taste` |
+| something done on LinkedIn, and checked | `HQ applied`, or `HQ sent` when they say they sent it |
+
+- Several ids fit what they said: ask which one, then save.
+- An item already on LinkedIn is history: a new version of it is a new item in the queue.
+- A save was refused: say that the panel still has the old text. Never present a text as ready when only the chat has it.
+- Saving is not deciding. Approving, rejecting, scheduling, publishing and applying still need their clear yes.
 
 ## Language
 

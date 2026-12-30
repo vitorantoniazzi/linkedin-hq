@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.0
+
+The panel follows the chat: what changes in the conversation is saved in the panel in the same turn, and shows up there without losing what you are typing. A text changed in the chat always comes back for approval, and an old text can no longer be approved over a new one. Headlines: the warning starts at 140 characters, and short credentials may each be a block.
+
 ## 1.5.2
 
 The reason on a card follows its text: `revise` takes `--why`, and `explain` corrects only the reason.

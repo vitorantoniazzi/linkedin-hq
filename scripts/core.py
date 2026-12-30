@@ -350,13 +350,9 @@ def warnings_for(kind, body, sources="", section=""):
             out.append(t("a primeira linha passa do 'ver mais'", "the first line runs past 'see more'"))
     if section == "headline":
         cfg = rules()
-        if len(body) > cfg["headline_target"]:
-            out.append(t(f"título longo: {len(body)} caracteres; o alvo é até {cfg['headline_target']}",
-                         f"long headline: {len(body)} characters; aim for {cfg['headline_target']} at most"))
-        blocks = len([b for b in re.split(r"\s*[|•·]\s*", body) if b])
-        if blocks > cfg["headline_blocks"]:
-            out.append(t(f"título com {blocks} blocos; o ideal é até {cfg['headline_blocks']}",
-                         f"headline with {blocks} blocks; aim for {cfg['headline_blocks']} at most"))
+        if len(body) > cfg["headline_warn"]:
+            out.append(t(f"título longo: {len(body)} caracteres; o alvo é cerca de {cfg['headline_target']}",
+                         f"long headline: {len(body)} characters; aim for about {cfg['headline_target']}"))
         worn = [m.group(0) for p in cfg["headline_avoid"] if (m := re.search(r"(?<!\w)" + p + r"(?!\w)", low))]
         if worn:
             out.append(t("isto cabe melhor no Sobre: ", "this fits better in About: ") + ", ".join(worn))
@@ -486,23 +482,29 @@ def explain(state, id_, why):
     return item
 
 
-def revise(state, id_, body, options=(), why=""):
+def revise(state, id_, body, options=(), why="", note=""):
+    """New text for an item with changes requested. With `note`, what the person asked in the chat, any item not out yet.
+    It always comes back pending: a new text needs a new approval."""
     item = find(state, "queue", id_)
-    if item["status"] != "changes":
-        raise RuleError(t("só dá para revisar item com ajuste pedido", "only an item with changes requested can be revised"))
+    if item["status"] != "changes" and not (note.strip() and item["status"] in ("pending", "approved", "scheduled")):
+        raise RuleError(t("só dá para revisar item com ajuste pedido, ou com --note dizendo o que a pessoa pediu no chat",
+                          "only an item with changes requested can be revised, or one with --note saying what the person asked in the chat"))
     body = body.strip()
     check_body(state, item, body)
     others = other_versions(state, {**item, "body": body}, options)
+    item.pop("scheduled_for", None)
     if not item.pop("translating", False):
         item["versions"] = {}  # the other language no longer matches this text
-    item.update(body=body, original=body, status="pending", options=others, why=why.strip() or item["why"],
+    item.update(body=body, original=body, status="pending", options=others, why=why.strip() or item["why"], note=note.strip() or item["note"],
                 warnings=warnings_for(item["kind"], body, all_sources(state, item["job"], item["person"]) + item["before"], item.get("section", "")))
     return item
 
 
-def decide(state, id_, action, note="", body=None, option=None):
-    """`option`: 1 is the recommended text, 2 and 3 the alternatives."""
+def decide(state, id_, action, note="", body=None, option=None, seen=None):
+    """`option`: 1 is the recommended text, 2 and 3 the alternatives. `seen`: the text on the screen when they clicked."""
     item = find(state, "queue", id_)
+    if seen is not None and seen != item["body"]:
+        raise RuleError(t("o chat mudou este texto; confira o novo antes de decidir", "the chat changed this text; check the new one before deciding"))
     if option is not None:
         texts = [item["body"], *(o["body"] for o in item.get("options") or [])]
         if action != "approve" or not 1 <= option <= len(texts):

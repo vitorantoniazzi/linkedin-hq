@@ -191,7 +191,7 @@ const time=iso=>new Date(iso).toLocaleString(pt()?"pt-BR":"en-US",{weekday:"shor
 const waiting=()=>S.queue.filter(q=>q.status==="pending");
 const copy=async(text,msg)=>{try{await navigator.clipboard.writeText(text);toast(msg)}catch{toast(T("O navegador não deixou copiar. Selecione o texto e use ⌘C.","The browser blocked copying. Select the text and press ⌘C."))}};
 async function api(path,data){const r=await fetch(path,data&&{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});const j=await r.json();if(!r.ok)throw Error(j.error);return j}
-async function act(path,data,msg){try{await api(path,data);drafts.delete(data.id);if(msg)toast(msg)}catch(e){toast(e.message)}await refresh(true)}
+async function act(path,data,msg){let ok=true;try{await api(path,data);drafts.delete(data.id);if(msg)toast(msg)}catch(e){ok=false;toast(e.message)}await refresh(ok)}
 // A button goes to the chat beside the panel, which listens for it. Nobody listening: show the command and let the person choose. Never opens a window by itself.
 let stray="";
 async function tell(cmd){
@@ -343,13 +343,16 @@ function next(){
       cmd?claude(cmd,T("Fazer agora","Do it now")):n.who!=="you"?null:n.who==="you"&&n.ids.some(i=>i[0]==="Q")&&el("button",{onclick:()=>{filter=null;paint(true);go("queueS")}},T("Abrir","Open")))})):el("div",{class:"empty"},T("Tudo em dia.","All caught up.")))}
 
 function card(q){
-  const who=S.people.find(p=>p.id===q.person),ta=el("textarea",{"aria-label":q.title,readonly:q.status!=="pending"});
-  ta.value=drafts.get(q.id)??q.body;
+  const who=S.people.find(p=>p.id===q.person),ta=el("textarea",{"aria-label":q.title,readonly:q.status!=="pending","data-own":"1"});
+  // What was typed here is kept until the person decides, even when the chat rewrites the text meanwhile.
+  let mineNow=drafts.get(q.id);if(mineNow&&(mineNow.text===q.body||(!mineNow.typed&&mineNow.base!==q.body))){drafts.delete(q.id);mineNow=null}
+  const draft=(text,typed)=>drafts.set(q.id,{text,typed,base:drafts.get(q.id)?.base??q.body}),clash=mineNow&&mineNow.base!==q.body;
+  ta.value=mineNow?mineNow.text:q.body;
   const count=el("span",{class:"count"}),size=()=>count.textContent=T(`${ta.value.length} caracteres`,`${ta.value.length} characters`);size();
-  ta.oninput=()=>{drafts.set(q.id,ta.value);size();mark()};
+  ta.oninput=()=>{draft(ta.value,true);size();mark()};
   const texts=q.status==="pending"&&q.options?.length?[{body:q.body,warnings:q.warnings||[]},...q.options]:[],warn=el("p",{class:"warn",style:"margin:0 0 12px"});
   const mark=()=>{const now=texts.find(o=>o.body===ta.value),w=texts.length?now?.warnings||[]:q.warnings||[];warn.hidden=!w.length;warn.textContent=T("Confira: ","Check: ")+w.join("; ");picks.forEach((b,i)=>b.setAttribute("aria-pressed",texts[i]===now))};
-  const picks=texts.map((o,i)=>el("button",{class:"pick",onclick:()=>{ta.value=o.body;drafts.set(q.id,o.body);size();mark()}},el("b",{},i?T(`Opção ${i+1}`,`Option ${i+1}`):T("Recomendada","Recommended")),el("span",{},o.body),el("small",{},T(`${o.body.length} caracteres`,`${o.body.length} characters`))));mark();
+  const picks=texts.map((o,i)=>el("button",{class:"pick",onclick:()=>{ta.value=o.body;draft(o.body,false);size();mark()}},el("b",{},i?T(`Opção ${i+1}`,`Option ${i+1}`):T("Recomendada","Recommended")),el("span",{},o.body),el("small",{},T(`${o.body.length} caracteres`,`${o.body.length} characters`))));mark();
   const note=el("input",{placeholder:T("O que mudar? Ex.: mais curto, sem pergunta no fim","What should change? E.g. shorter, no closing question"),"aria-label":T("O que mudar","What to change")});
   const ask=el("form",{class:"ask",hidden:true,onsubmit:e=>{e.preventDefault();act("/api/decide",{id:q.id,action:"changes",note:note.value},T("Ajuste pedido. Clique em Refazer agora, ou deixe para a rotina da manhã.","Changes requested. Click Redo it now, or leave it for the morning run."))}},note,el("button",{},T("Enviar","Send")));
   const at=el("input",{type:"datetime-local","aria-label":T("Quando publicar","When to publish")});
@@ -361,7 +364,7 @@ function card(q){
   const isPost=q.kind==="post",ready=["approved","scheduled","sending"].includes(q.status);
   const auto=isPost&&S.can_publish&&q.status!=="sending";
   const acts=q.status==="pending"?[
-      el("button",{class:"main",onclick:()=>act("/api/decide",{id:q.id,action:"approve",body:ta.value},T("Aprovado","Approved"))},T("Aprovar","Approve")),
+      el("button",{class:"main",onclick:()=>act("/api/decide",{id:q.id,action:"approve",body:ta.value,seen:drafts.get(q.id)?.base??q.body},T("Aprovado","Approved"))},T("Aprovar","Approve")),
       el("button",{onclick:toggle(ask,note)},T("Pedir ajuste","Request changes")),tr,reject]
     :ready?[
       auto&&el("button",{class:"main",onclick:()=>confirm(T("Publicar agora no seu LinkedIn?","Publish to your LinkedIn now?"))&&act("/api/publish",{id:q.id},T("Publicado","Published"))},T("Publicar agora","Publish now")),
@@ -371,9 +374,11 @@ function card(q){
       isPost&&q.status!=="sending"&&el("button",{onclick:toggle(plan,at)},q.status==="scheduled"?T("Mudar horário","Change time"):T("Agendar","Schedule")),
       el("button",{onclick:()=>act("/api/sent",{id:q.id,url:url.value},T("Registrado","Recorded"))},isPost?T("Já publiquei","I posted it"):q.kind==="profile"?T("Já atualizei","I updated it"):T("Já enviei","I sent it")),q.status!=="sending"&&tr,reject]
     :[claude(q.kind==="post"?`/linkedin-hq:post ${q.id}`:"/linkedin-hq:startwork",T("Refazer agora","Redo it now")),reject];
-  return el("article",{class:"item"+(q.hot?" hot":"")},
+  return el("article",{class:"item"+(q.hot?" hot":""),"data-k":q.id},
     el("div",{class:"meta"},q.hot&&el("span",{class:"flag"},T("Importante","Important")),el("span",{},KIND()[q.kind]),el("span",{},NAMES[q.agent]),el("span",{},q.id),STATUS()[q.status]&&el("span",{},STATUS()[q.status]+(q.scheduled_for?`: ${time(q.scheduled_for)}`:""))),
-    el("h3",{},q.title),el("p",{class:"why"},q.why),q.before&&el("p",{class:"before"},T("Hoje: ","Today: "),q.before),q.note&&(q.status==="pending"?el("p",{class:"why"},el("b",{},T("Refeito a seu pedido: ","Redone as you asked: ")),q.note):el("p",{class:"warn"},q.note)),picks.length>0&&el("div",{class:"picks"},...picks),ta,warn,
+    el("h3",{},q.title),el("p",{class:"why"},q.why),q.before&&el("p",{class:"before"},T("Hoje: ","Today: "),q.before),q.note&&(q.status==="pending"?el("p",{class:"why"},el("b",{},T("Refeito a seu pedido: ","Redone as you asked: ")),q.note):el("p",{class:"warn"},q.note)),picks.length>0&&el("div",{class:"picks"},...picks),
+    clash&&el("div",{class:"warn",style:"margin:12px 0"},T("O chat mudou este texto enquanto você editava. Abaixo está o que você digitou.","The chat changed this text while you were editing. Below is what you typed."),el("div",{class:"row",style:"margin-top:8px"},el("button",{onclick:()=>{drafts.delete(q.id);paint(true)}},T("Ver o texto do chat","See the chat's text")),el("button",{onclick:()=>{mineNow.base=q.body;paint(true)}},T("Ficar com o meu","Keep mine")))),
+    ta,warn,
     el("div",{class:"row"},...acts,q.url?link(q.url,["profile","invite"].includes(q.kind)?T("Abrir perfil","Open profile"):q.kind==="comment"?T("Abrir post","Open post"):T("Abrir conversa","Open conversation")):who&&link(who.url,T("Abrir perfil","Open profile")),count),
     q.status==="pending"&&ask,ready&&isPost&&plan,ready&&isPost&&el("div",{class:"ask"},url))}
 const byBrowser=q=>q.kind==="profile"&&q.status==="approved"&&S.apply.includes(q.section);
@@ -398,7 +403,7 @@ function ideaSource(i){
   return el("p",{class:"why"},el("b",{},T("Fonte: ","Source: ")),link(i.url,site(i.url)),i.date?`, ${day(i.date)}`:"",...(i.also||[]).flatMap(u=>[" · ",link(u,site(u))]),i.secondary&&el("span",{class:"tag"},T("Lida em fonte secundária, não no original","Read in a secondary source, not the original")))}
 function ideaForm(i){
   const f={},row=(k,label,tag,props={})=>{f[k]=el(tag,{...props,oninput:e=>ideaDraft[k]=e.target.value});f[k].value=ideaDraft[k]??i[k]??"";return el("label",{},label,f[k])};
-  return el("form",{class:"edit",onsubmit:async e=>{e.preventDefault();const v={id:i.id};for(const k in f)v[k]=f[k].value;ideaMode="";ideaDraft={};document.activeElement.blur();await act("/api/edit-idea",v,T("Ideia salva","Idea saved"))}},
+  return el("form",{class:"edit","data-k":i.id,onsubmit:async e=>{e.preventDefault();const v={id:i.id};for(const k in f)v[k]=f[k].value;ideaMode="";ideaDraft={};document.activeElement.blur();await act("/api/edit-idea",v,T("Ideia salva","Idea saved"))}},
     row("title",T("Título","Title"),"input",{required:true}),row("angle",T("Ângulo: o que você defende","Angle: what you stand for"),"textarea",{rows:"2"}),
     row("pillar",T("Tema","Theme"),"input",{list:"themes"}),row("notes",T("Suas notas: caso, número, opinião","Your notes: a case, a number, an opinion"),"textarea",{rows:"3"}),
     el("div",{class:"row"},el("button",{class:"main"},T("Salvar","Save")),el("button",{type:"button",onclick:()=>showIdea(i.id)},T("Cancelar","Cancel"))))}
@@ -484,11 +489,24 @@ function growth(){
     r.posts.length?table([["Post"],[T("Comentários","Comments"),"n"],[T("Pessoas novas","New people"),"n"],[T("Reações","Reactions"),"n"],[T("Impressões","Impressions"),"n"]],r.posts.map(p=>el("tr",{},el("td",{},link(p.url,p.title)||p.title,el("small",{},[day(p.date),p.tone,p.audience].filter(Boolean).join(", "))),...["comments","people","reactions","impressions"].map(k=>el("td",{class:"n"},v(p[k]))))))
     :el("div",{class:"empty"},T("Sem números ainda. Eles aparecem depois do seu primeiro post.","No numbers yet. They appear after your first post.")))}
 
+// The panel repaints by itself: typed text, open forms, focus and cursor go back to where they were.
+const typed=new WeakSet();let composing=false;
+document.addEventListener("input",e=>typed.add(e.target),true);
+document.addEventListener("submit",e=>{for(const f of e.target.elements){typed.delete(f);if(f===document.activeElement)f.blur()}},true);
+document.addEventListener("compositionstart",()=>composing=true,true);document.addEventListener("compositionend",()=>composing=false,true);
+function fields(box){const n={};return [...box.querySelectorAll("input:not([type=password]),textarea")].map(i=>{const k=(i.closest("[data-k]")?.dataset.k||"")+"|"+(i.getAttribute("aria-label")||i.placeholder||i.id);n[k]=(n[k]||0)+1;return [k+"#"+n[k],i]})}
+function hold(box){
+  const kept=fields(box).filter(([,i])=>typed.has(i)||i===document.activeElement).map(([k,i])=>({k,value:i.value,dirty:typed.has(i),on:i===document.activeElement,a:i.selectionStart,b:i.selectionEnd,top:i.scrollTop,open:i.form&&!i.form.hidden}));
+  return ()=>{const now=new Map(fields(box));for(const o of kept){const i=now.get(o.k);if(!i)continue;
+    if(o.dirty){typed.add(i);if(!i.dataset.own)i.value=o.value}
+    if(o.open&&i.form)i.form.hidden=false;
+    if(o.on){i.focus({preventScroll:true});i.scrollTop=o.top;try{if(o.a!=null)i.setSelectionRange(o.a,o.b)}catch{}}}}}
+
 function paint(force){
   document.documentElement.lang=pt()?"pt-BR":"en";
   const b=S.demo?T("Demonstração: pessoas, empresas e números fictícios.","Demo: fictional people, companies and numbers."):"";
   if($("banner").textContent!==b)$("banner").textContent=b;
-  const L=S.config.lang,part=(id,fn,key,box)=>{const k=JSON.stringify([L,key]);if(seen[id]===k&&!force)return;if(!force&&box&&$(box).contains(document.activeElement)&&document.activeElement.matches("input,textarea,select"))return;const f=document.activeElement?.closest?.(".agent"),i=f?[...document.querySelectorAll(".agent")].indexOf(f):-1;fn();seen[id]=k;if(id==="team"&&i>=0)document.querySelectorAll(".agent")[i].focus({preventScroll:true})};
+  const L=S.config.lang,part=(id,fn,key,box)=>{const k=JSON.stringify([L,key]);if(seen[id]===k&&!force)return;if(!force&&box&&$(box).contains(document.activeElement)&&(composing||document.activeElement.matches("select,input[type=password]")))return;const back=box&&hold($(box));const f=document.activeElement?.closest?.(".agent"),i=f?[...document.querySelectorAll(".agent")].indexOf(f):-1;fn();back?.();seen[id]=k;if(id==="team"&&i>=0)document.querySelectorAll(".agent")[i].focus({preventScroll:true})};
   part("stray",strayView,[S.chat,stray]);part("pin",pinView,[S.shortcut,pinning]);part("top",top,S.config.content_lang,"top");part("about",aboutView,[S.about,S.config,S.missing,S.xrays.length,S.linkedin.status]);part("start",start,[S.missing,S.blocked,S.xrays.length,S.setup]);part("linkedin",linkedinView,[S.linkedin,S.xrays],"linkedin");part("team",team,[S.running,S.last_run,S.missing,S.linkedin,S.next[0],waiting().map(q=>q.agent),S.ideas.length,Math.floor(Date.now()/6e4)]);
   part("next",next,[S.next,S.blocked]);part("queue",queue,[S.queue,S.jobs,S.can_publish,S.blocked],"queue");part("ideas",ideas,[S.ideas,S.kept,S.taste,S.sites,S.blocked],"ideas");
   part("xray",xrayView,S.xrays,"xray");part("people",peopleView,[S.people,S.blocked,S.report.invites_left_this_week]);part("growth",growth,S.report)}
@@ -503,6 +521,8 @@ async function refresh(force){
   const changed=old?.about?Object.keys(S.about).filter(k=>S.about[k]!==old.about[k]):[];
   changed.forEach(k=>{if(S.about[k].trim())fresh.add(k)});
   if(changed.length)toast(T("Painel atualizado com o que você contou no chat","Panel updated with what you told in the chat"));
+  const news=old&&!force?S.queue.filter(q=>OPEN.includes(q.status)&&old.queue.find(o=>o.id===q.id)?.body!==q.body):[];
+  if(news.length)toast(T("Atualizado pelo chat: ","Updated by the chat: ")+news.slice(0,3).map(q=>`${q.title} (${q.id})`).join(", "));
   paint(force)}
 refresh();setInterval(refresh,1000);
 addEventListener("focus",()=>refresh());document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});

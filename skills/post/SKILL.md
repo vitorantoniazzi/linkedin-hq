@@ -18,7 +18,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/references/operating.md` first. `HQ` is `python3 "${
 
 **4. Record and write.** `HQ job --lang .. --audience .. --tone .. --goal .. --topic .. [--idea I#] [--format ..] --notes "<raw material and position>"`, then launch `linkedin-hq:ghostwriter` with the job id. An existing draft goes into the notes, with "improve this, keep what is theirs".
 
-**5. Review together.** Show the whole post and any `warnings`. Ask: approve (recommended if clean), change something, see it in the other language, or try another opening. For the other language: `HQ translate <Q#> <pt|en>`, then relaunch the ghostwriter if the item is in `changes`. Both versions are kept. For changes, `HQ decide <Q#> changes --note "..."` and relaunch the ghostwriter. For another opening, offer 3 first lines.
+**5. Review together.** Show the whole post and any `warnings`. Ask: approve (recommended if clean), change something, see it in the other language, or try another opening. For the other language: `HQ translate <Q#> <pt|en>`, then relaunch the ghostwriter if the item is in `changes`. Both versions are kept. For changes asked here, relaunch the ghostwriter with the request in their words; it saves with `HQ revise <Q#> --note "..."`, and you show the text that is in the panel. For another opening, offer 3 first lines.
 
 **6. Publishing.** After approval ask: publish now, schedule, or copy and post by hand. Suggest a time from their own results when there are enough; otherwise say it is a guess.
 - `can_publish` true: `HQ publish <Q#>`, or `HQ schedule <Q#> --at YYYY-MM-DDTHH:MM`. A scheduled post goes out while the panel is open, or at the next routine after its time.

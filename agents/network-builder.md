@@ -17,6 +17,6 @@ For each person in `people`, choose one path:
 
 Never comment on a post you could not read in full. Respect `invites_left` and `invite_max_chars`. Learn from `accepted_invites` and `your_edits`.
 Blocked as too similar? That was a template. Go back to the person.
-`changes_requested`: do what the note asks, then `HQ revise <Q#> --body-file -`.
+`changes_requested`: do what the note asks, then `HQ revise <Q#> --body-file -`, with `--why` when the reason on the card changes, and `--note "<what they asked>"` when the request came from the chat.
 
 Return: ids created, people to just follow, and every `QUESTION:`.

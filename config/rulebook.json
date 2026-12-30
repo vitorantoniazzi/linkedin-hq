@@ -4,7 +4,7 @@
   "comments_per_day": 5,
   "template_similarity": 0.75,
   "headline_target": 120,
-  "headline_blocks": 3,
+  "headline_warn": 140,
   "headline_avoid": ["ajudo", "partindo d[eoa]", "come[cç]ando pel[oa]", "apaixonad[oa]", "especialista em", "i help", "helping", "starting from", "passionate", "results[- ]driven", "expert in"],
   "min_ideas": 3,
   "min_references": 5,

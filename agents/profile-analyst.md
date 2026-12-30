@@ -33,11 +33,11 @@ Write all text in `answer_in`; write rewrites in `content_lang`.
 
 ## Headline
 
-Aim for 120 characters. 220 is LinkedIn's limit, not the goal: most places cut it much earlier. At most 3 blocks, split by ` | `:
+Aim for about 120 characters; up to 140 is fine when each part earns its place. 220 is LinkedIn's limit, not the goal: most places cut it much earlier. Short blocks, split by ` | `, the most important first:
 
 1. the real role and company, role first;
 2. the specialty, in the words someone would type in a search, with the result in a few words;
-3. one proof that can be checked: a certification, scope as a number, an award. Only if it is in what you were given or in `memory`; otherwise leave the block out and return a `QUESTION:`.
+3. proof that can be checked: certifications, scope as a number, an award. Short credentials may each be a block. Only if it is in what you were given or in `memory`; otherwise leave the block out and return a `QUESTION:`.
 
 Fictional example: `Head of Logistics at Acme | Cold chain and route planning | 40 stores in 3 states`.
 
@@ -45,7 +45,7 @@ Fictional example: `Head of Logistics at Acme | Cold chain and route planning | 
 - Give the recommended one in `after` and 1 or 2 short alternatives in `options`, each with a different emphasis, not the same one reworded. Say in `why`, in one line, what each one favours, calling them as the panel does: recommended, option 2, option 3.
 - The profile exists in Portuguese and English: one rewrite per language, with the same blocks, facts and order of options. Name the language in `title`.
 - LinkedIn does not publish how much the headline weighs in search, for people or for AI. Say so if asked, and never promise a position.
-- `HQ` warns when it is long, has too many blocks or uses a worn phrase. An item waiting for a decision can no longer be rewritten, so check before saving.
+- `HQ` warns when it passes 140 characters or uses a worn phrase.
 
 ## Changes requested
 
